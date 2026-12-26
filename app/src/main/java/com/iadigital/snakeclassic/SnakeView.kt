@@ -32,6 +32,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     private var food = Cell(12, 15)
     private var bonusFood: Cell? = null
     private var bonusExpiresAt = 0L
+    private var pausedAtMs = 0L
     private var foodsEaten = 0
     private var missedBonuses = 0
     private var direction = RIGHT
@@ -91,6 +92,12 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         // A new game and a resumed game wait for the player's next direction
         // input, matching the original keypad-driven start/resume behavior.
         if (!running && !gameOver) {
+            if (startedOnce && pausedAtMs > 0L) {
+                bonusExpiresAt = SnakeRules.resumeBonusExpiry(
+                    bonusExpiresAt, pausedAtMs, SystemClock.uptimeMillis()
+                )
+            }
+            pausedAtMs = 0L
             startedOnce = true
             running = true
             handler.removeCallbacks(tick)
@@ -117,6 +124,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     }
 
     fun pause() {
+        if (running) pausedAtMs = SystemClock.uptimeMillis()
         running = false
         queuedDirection = direction
         handler.removeCallbacks(tick)
@@ -131,7 +139,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         snake.add(Cell(x, y)); snake.add(Cell(x - 1, y)); snake.add(Cell(x - 2, y))
         direction = RIGHT; queuedDirection = RIGHT
         score = 0; foodsEaten = 0; missedBonuses = 0
-        bonusFood = null; bonusExpiresAt = 0L
+        bonusFood = null; bonusExpiresAt = 0L; pausedAtMs = 0L
         gameOver = false; running = false; startedOnce = false
         placeFood()
         onScore(score)
@@ -241,7 +249,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
             pixel.color = ink
             pixel.textAlign = Paint.Align.RIGHT
             pixel.textSize = cellSize * .8f
-            val seconds = ((bonusExpiresAt - SystemClock.uptimeMillis()).coerceAtLeast(0L) / 1000L) + 1
+            val countdownNow = if (!running && pausedAtMs > 0L) pausedAtMs else SystemClock.uptimeMillis()
+            val seconds = ((bonusExpiresAt - countdownNow).coerceAtLeast(0L) / 1000L) + 1
             canvas.drawText("B:$seconds", originX + COLS * cellSize, originY - cellSize * .3f, pixel)
         }
     }

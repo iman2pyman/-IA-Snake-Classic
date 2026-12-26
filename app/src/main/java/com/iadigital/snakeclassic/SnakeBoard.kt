@@ -34,6 +34,16 @@ internal object SnakeBoard {
         }
     }
 
+
+    fun isAvailableForSpawn(
+        cell: Cell,
+        maze: Int,
+        snake: Collection<Cell>,
+        food: Cell? = null,
+        bonus: Cell? = null
+    ): Boolean =
+        !isWall(cell, maze) && cell !in snake && cell != food && cell != bonus
+
     fun wouldCollide(
         next: Cell,
         snake: Collection<Cell>,

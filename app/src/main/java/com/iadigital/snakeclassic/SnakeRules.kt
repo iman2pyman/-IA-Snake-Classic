@@ -12,6 +12,10 @@ internal object SnakeRules {
 
     fun normalizeLevel(level: Int): Int = level.coerceIn(1, SPEED_LEVELS)
 
+    fun topScores(existing: Collection<Int>, newScore: Int, limit: Int = 5): List<Int> =
+        (existing + listOfNotNull(newScore.takeIf { it > 0 }))
+            .sortedDescending().take(limit.coerceAtLeast(0))
+
     fun isReverseDirection(current: Int, requested: Int): Boolean =
         requested == (current + 2) % 4
 

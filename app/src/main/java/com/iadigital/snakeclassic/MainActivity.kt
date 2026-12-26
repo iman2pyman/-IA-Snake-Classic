@@ -15,6 +15,7 @@ class MainActivity : Activity() {
     private var selectedLevel = 1
     private var selectedMaze = 0
     private var bestScore = 0
+    private var inGame = false
 
     private val shell = 0xFF202820.toInt()
     private val lcdText = 0xFFB7C7A0.toInt()
@@ -65,6 +66,7 @@ class MainActivity : Activity() {
     }
 
     private fun showMenu() {
+        inGame = false
         val page = basePage()
         page.addView(text("NOKIA 1100", 18f))
         page.addView(text("____________________", 12f))
@@ -94,6 +96,7 @@ class MainActivity : Activity() {
     }
 
     private fun startGame() {
+        inGame = true
         scoreView = text("SCORE 0000", 14f)
         game = SnakeView(this) { value ->
             scoreView.text = "SCORE %04d".format(value)
@@ -138,6 +141,16 @@ class MainActivity : Activity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    @Deprecated("Deprecated in Android API 33; retained for classic back navigation")
+    override fun onBackPressed() {
+        if (inGame) {
+            if (::game.isInitialized) game.pause()
+            showMenu()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onPause() {

@@ -6,7 +6,6 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -204,21 +203,38 @@ class MainActivity : Activity() {
     }
 
     private fun addKeyRow(parent: LinearLayout, labels: List<String>, onKey: (String) -> Unit) {
+        val letters = mapOf(
+            "1" to "∞", "2" to "abc", "3" to "def",
+            "4" to "ghi", "5" to "jkl", "6" to "mno",
+            "7" to "pqrs", "8" to "tuv", "9" to "wxyz",
+            "*" to "+", "0" to "_", "#" to ""
+        )
         val row = LinearLayout(this).apply {
             gravity = Gravity.CENTER
             orientation = LinearLayout.HORIZONTAL
         }
         labels.forEach { label ->
-            val key = TextView(this).apply {
-                text = label
-                textSize = 22f
-                typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
-                setTextColor(0xFFF5F6F1.toInt())
+            val key = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = keycapDrawable(0xFF89939A.toInt(), 0xFF26323C.toInt(), 18f)
+                background = keycapDrawable(0xFF9AA2A5.toInt(), 0xFF35404A.toInt(), 15f)
                 elevation = 6f
                 isClickable = true
                 isFocusable = true
+                addView(TextView(this@MainActivity).apply {
+                    text = label
+                    textSize = 19f
+                    typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+                    setTextColor(0xFFFFFFFF.toInt())
+                    gravity = Gravity.CENTER
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = letters[label].orEmpty()
+                    textSize = 8f
+                    letterSpacing = 0.08f
+                    setTextColor(0xFFD8E0E2.toInt())
+                    gravity = Gravity.CENTER
+                })
                 setOnClickListener {
                     playKeyClick()
                     onKey(label)
@@ -229,6 +245,33 @@ class MainActivity : Activity() {
             row.addView(key, lp)
         }
         parent.addView(row, LinearLayout.LayoutParams(-1, -2))
+    }
+
+    private fun addNaviCluster(parent: LinearLayout) {
+        val cluster = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(5), 0, dp(5))
+        }
+        val leftColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        leftColumn.addView(button("●") { game.startOrPause() })
+        leftColumn.addView(button("C") { returnToMenu() })
+        cluster.addView(leftColumn, LinearLayout.LayoutParams(0, -2, 1f))
+
+        cluster.addView(button("━") { game.startOrPause() },
+            LinearLayout.LayoutParams(0, dp(76), 1.25f))
+
+        val scrollColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        scrollColumn.addView(button("▲") { game.turn(SnakeView.UP) })
+        scrollColumn.addView(button("▼") { game.turn(SnakeView.DOWN) })
+        cluster.addView(scrollColumn, LinearLayout.LayoutParams(0, -2, 1f))
+        parent.addView(cluster, LinearLayout.LayoutParams(-1, -2))
     }
 
     private fun showGameScreen() {
@@ -264,23 +307,13 @@ class MainActivity : Activity() {
         displayFrame.addView(game, LinearLayout.LayoutParams(-1, -1))
         phone.addView(displayFrame, LinearLayout.LayoutParams(-1, dp(224)))
 
-        val softKeys = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, 7, 0, 4)
-        }
-        softKeys.addView(button("C / PAUSE") { game.startOrPause() })
-        softKeys.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        softKeys.addView(button("MENU") { returnToMenu() })
-        phone.addView(softKeys)
-
         val keypad = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(5, 3, 5, 0)
         }
-        addKeyRow(keypad, listOf("1", "2", "3")) { key ->
-            if (key == "2") game.turn(SnakeView.UP)
-        }
+        addNaviCluster(phone)
+        addKeyRow(keypad, listOf("1", "2", "3")) { key -> Unit }
         addKeyRow(keypad, listOf("4", "5", "6")) { key ->
             when (key) {
                 "4" -> game.turn(SnakeView.LEFT)
@@ -288,9 +321,7 @@ class MainActivity : Activity() {
                 "6" -> game.turn(SnakeView.RIGHT)
             }
         }
-        addKeyRow(keypad, listOf("7", "8", "9")) { key ->
-            if (key == "8") game.turn(SnakeView.DOWN)
-        }
+        addKeyRow(keypad, listOf("7", "8", "9")) { key -> Unit }
         addKeyRow(keypad, listOf("*", "0", "#")) { key ->
             when (key) {
                 "*" -> game.turnRelative(-1)

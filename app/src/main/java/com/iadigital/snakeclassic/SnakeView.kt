@@ -1,6 +1,8 @@
 package com.iadigital.snakeclassic
 
 import android.content.Context
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -44,6 +46,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     private var lastTouchX = 0f
     private var lastTouchY = 0f
     private val handler = Handler(Looper.getMainLooper())
+    private var soundEnabled = true
+    private val tones = ToneGenerator(AudioManager.STREAM_MUSIC, 45)
     private val lcd = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
     private val pixel = Paint().apply { isAntiAlias = false; isFilterBitmap = false; style = Paint.Style.FILL }
     private val ink = 0xFF263B2A.toInt()
@@ -66,6 +70,11 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         maze = mazeNumber.coerceIn(0, 5)
         reset()
     }
+    fun setSoundEnabled(enabled: Boolean) { soundEnabled = enabled }
+    private fun playTone(tone: Int, durationMs: Int) {
+        if (soundEnabled) tones.startTone(tone, durationMs)
+    }
+
     fun currentLevel(): Int = speedLevel
     fun currentMaze(): Int = maze
 
@@ -170,6 +179,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         val movingIntoVacatedTail = next == snake.last() && !eatsNormal
         if (isWall(next) || (next in snake && !movingIntoVacatedTail)) {
             gameOver = true; running = false; handler.removeCallbacks(tick)
+            playTone(ToneGenerator.TONE_PROP_NACK, 220)
             return
         }
 
@@ -178,12 +188,14 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
             eatsNormal -> {
                 foodsEaten++
                 score += speedLevel
+                playTone(ToneGenerator.TONE_PROP_BEEP, 75)
                 onScore(score)
                 placeFood()
                 if (foodsEaten % 5 == 0) placeBonus()
             }
             eatsBonus -> {
                 score += speedLevel * 3
+                playTone(ToneGenerator.TONE_PROP_ACK, 130)
                 onScore(score)
                 bonusFood = null
                 bonusExpiresAt = 0L
@@ -255,6 +267,12 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         canvas.drawCircle(cx, cy, cellSize * .34f, pixel)
         pixel.style = Paint.Style.FILL
         canvas.drawCircle(cx, cy, cellSize * .12f, pixel)
+    }
+
+    override fun onDetachedFromWindow() {
+        handler.removeCallbacks(tick)
+        tones.release()
+        super.onDetachedFromWindow()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

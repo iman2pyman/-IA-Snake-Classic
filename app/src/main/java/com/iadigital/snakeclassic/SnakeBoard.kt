@@ -34,6 +34,18 @@ internal object SnakeBoard {
         }
     }
 
+    fun wouldCollide(
+        next: Cell,
+        snake: Collection<Cell>,
+        maze: Int,
+        eatsNormalFood: Boolean
+    ): Boolean {
+        if (isWall(next, maze)) return true
+        if (next !in snake) return false
+        // The tail moves away on an ordinary step, but stays when food is eaten.
+        return !(next == snake.lastOrNull() && !eatsNormalFood)
+    }
+
     fun nextCell(head: Cell, direction: Int, maze: Int): Cell {
         val raw = when (direction) {
             0 -> Cell(head.x, head.y - 1)

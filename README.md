@@ -26,7 +26,7 @@ The following broad rules are supported by public Snake II references:
 - A bonus item appears after five normal foods, remains briefly, awards a higher score, and does not grow the snake.
 - The numeric and relative-turn controls are documented for Snake II; the C/action key pauses the game.
 
-The current implementation follows the broad scoring relationship of 1–9 points for normal food and three times that value for a bonus item. The current five obstacle layouts are still hand-authored approximations; they are **not yet certified as the original Nokia 1100 maze maps**. The tick intervals and bonus lifetime also need device/gameplay comparison before they can be called original timings. Synthesized tones are functional placeholders, not verified recordings or exact waveform recreations of Nokia sounds.
+The current implementation awards 1–9 points for normal food by speed level. A bonus begins at three times the normal-food score; missed-bonus escalation is an approximation because an authoritative exact formula has not been verified. The current five obstacle layouts are still hand-authored approximations; they are **not certified as the original Nokia 1100 maze maps**. Tick intervals and the seven-second bonus lifetime also need comparison against original-device gameplay before they can be called original timings. Synthesized tones are functional placeholders, not verified recordings or exact waveform recreations of Nokia sounds.
 
 Useful references:
 - [Snake II controls, speed, mazes and bonus rules (Wikibooks)](https://en.wikibooks.org/wiki/Snake_II)
@@ -37,6 +37,5 @@ Useful references:
 
 - Android Studio with JDK 17.
 - Android SDK 35.
-- GitHub Actions verifies Kotlin compilation and JVM gameplay tests:
-  `gradle --no-daemon :app:compileDebugKotlin :app:testDebugUnitTest`.
-- **No APK is built, packaged, or uploaded during development.** APK packaging will be enabled only after the project is complete and the user explicitly approves that final step.
+- GitHub Actions verifies Kotlin compilation and JVM gameplay tests, then builds a debug APK and uploads it as the `IA-Snake-Classic-test-APK` artifact for device testing.
+- The debug APK is a test build, not a signed Cafe Bazaar release.

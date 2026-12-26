@@ -116,6 +116,28 @@ class SnakeBoardTest {
         )
     }
 
+    @Test fun availableSpawnCellsExcludeAllOccupiedAndBlockedCells() {
+        val snake = listOf(SnakeBoard.Cell(10, 10), SnakeBoard.Cell(11, 10))
+        val food = SnakeBoard.Cell(12, 10)
+        val bonus = SnakeBoard.Cell(13, 10)
+        val available = SnakeBoard.availableSpawnCells(1, snake, food, bonus)
+        assertTrue(available.isNotEmpty())
+        assertFalse(available.any { SnakeBoard.isWall(it, 1) })
+        assertFalse(available.any { it in snake })
+        assertFalse(food in available)
+        assertFalse(bonus in available)
+        assertEquals(available.size, available.toSet().size)
+    }
+
+    @Test fun completelyBlockedBoardHasNoSpawnCells() {
+        val occupied = buildList {
+            for (y in 0 until SnakeBoard.ROWS) for (x in 0 until SnakeBoard.COLUMNS) {
+                add(SnakeBoard.Cell(x, y))
+            }
+        }
+        assertTrue(SnakeBoard.availableSpawnCells(0, occupied).isEmpty())
+    }
+
     @Test fun spawnValidationAllowsOpenCellsInNoMaze() {
         val snake = listOf(SnakeBoard.Cell(10, 10))
         assertTrue(

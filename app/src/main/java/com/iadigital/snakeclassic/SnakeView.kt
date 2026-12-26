@@ -55,7 +55,7 @@ class SnakeView(
     private val swipeThreshold = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val handler = Handler(Looper.getMainLooper())
     private var soundEnabled = true
-    private val tones = ToneGenerator(AudioManager.STREAM_MUSIC, 45)
+    private var tones: ToneGenerator? = ToneGenerator(AudioManager.STREAM_MUSIC, 45)
     private val lcd = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
     private val pixel = Paint().apply { isAntiAlias = false; isFilterBitmap = false; style = Paint.Style.FILL }
     private val ink = 0xFF263B2A.toInt()
@@ -80,11 +80,12 @@ class SnakeView(
     }
     fun setSoundEnabled(enabled: Boolean) { soundEnabled = enabled }
     private fun playTone(tone: Int, durationMs: Int) {
-        if (soundEnabled) tones.startTone(tone, durationMs)
+        if (soundEnabled) tones?.startTone(tone, durationMs)
     }
 
     fun currentLevel(): Int = speedLevel
     fun currentMaze(): Int = maze
+    fun currentScore(): Int = score
 
     fun turn(newDirection: Int) {
         if (newDirection !in UP..LEFT) return
@@ -291,9 +292,15 @@ class SnakeView(
         canvas.drawCircle(cx, cy, cellSize * .12f, pixel)
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (tones == null) tones = ToneGenerator(AudioManager.STREAM_MUSIC, 45)
+    }
+
     override fun onDetachedFromWindow() {
         handler.removeCallbacks(tick)
-        tones.release()
+        tones?.release()
+        tones = null
         super.onDetachedFromWindow()
     }
 

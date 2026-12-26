@@ -23,6 +23,9 @@ internal object SnakeRules {
     fun bonusFoodScore(level: Int, missedBonuses: Int = 0): Int =
         normalizeLevel(level) * bonusScoreMultiplier(missedBonuses)
 
+    fun isBonusExpired(nowMs: Long, expiresAtMs: Long): Boolean =
+        nowMs >= expiresAtMs
+
     fun shouldSpawnBonus(normalFoodsEaten: Int): Boolean =
         normalFoodsEaten > 0 && normalFoodsEaten % FOODS_PER_BONUS == 0
 

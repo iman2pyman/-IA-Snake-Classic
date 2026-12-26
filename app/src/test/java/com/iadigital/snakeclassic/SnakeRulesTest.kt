@@ -57,6 +57,13 @@ class SnakeRulesTest {
         assertTrue(SnakeRules.isBonusExpired(7_001L, 7_000L))
     }
 
+    @Test fun bonusCountdownIsFrozenForTheWholePauseDuration() {
+        assertEquals(12_000L, SnakeRules.resumeBonusExpiry(7_000L, 5_000L, 10_000L))
+        assertEquals(7_000L, SnakeRules.resumeBonusExpiry(7_000L, 0L, 10_000L))
+        assertEquals(7_000L, SnakeRules.resumeBonusExpiry(7_000L, 10_000L, 10_000L))
+        assertEquals(0L, SnakeRules.resumeBonusExpiry(0L, 5_000L, 10_000L))
+    }
+
     @Test fun bonusAppearsAfterEachFiveNormalFoods() {
         for (count in 1..30) {
             assertEquals(count % 5 == 0, SnakeRules.shouldSpawnBonus(count))

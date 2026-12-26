@@ -12,6 +12,12 @@ internal object SnakeBoard {
 
     data class Cell(val x: Int, val y: Int)
 
+    fun initialSnake(): List<Cell> {
+        val x = COLUMNS / 2
+        val y = ROWS / 2
+        return listOf(Cell(x, y), Cell(x - 1, y), Cell(x - 2, y))
+    }
+
     fun isWall(cell: Cell, maze: Int): Boolean {
         if (cell.x !in 0 until COLUMNS || cell.y !in 0 until ROWS) return true
         val border = cell.x == 0 || cell.x == COLUMNS - 1 ||

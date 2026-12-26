@@ -32,6 +32,12 @@ internal object SnakeRules {
     fun isBonusExpired(nowMs: Long, expiresAtMs: Long): Boolean =
         nowMs >= expiresAtMs
 
+    /** Preserve a bonus countdown while gameplay is paused. */
+    fun resumeBonusExpiry(expiresAtMs: Long, pausedAtMs: Long, resumedAtMs: Long): Long {
+        if (pausedAtMs <= 0L || resumedAtMs <= pausedAtMs || expiresAtMs <= 0L) return expiresAtMs
+        return expiresAtMs + (resumedAtMs - pausedAtMs)
+    }
+
     fun shouldSpawnBonus(normalFoodsEaten: Int): Boolean =
         normalFoodsEaten > 0 && normalFoodsEaten % FOODS_PER_BONUS == 0
 

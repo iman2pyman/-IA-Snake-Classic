@@ -13,7 +13,8 @@ An offline Android recreation of the Nokia 1100 Snake II experience. The project
 - Synthesized Android tone effects for normal food, bonus food, and collision; sound can be toggled and the preference is persisted.
 - Bonus countdown is frozen while paused and resumes with the remaining time preserved; overdue bonuses are expired before a pause can freeze them.
 - Initial snake placement is centralized and tested against every selectable field.
-- Nokia-inspired monochrome menu and controls.
+- Nokia-inspired monochrome menu and controls, including New Game, Continue, High Scores, level/maze selection, sound and instructions.
+- A paused game can be moved to the menu and restored without resetting its snake, food, score or selected field; the tone generator is safely recreated when the view is reattached.
 
 ## Verified Snake II rules vs. remaining fidelity work
 

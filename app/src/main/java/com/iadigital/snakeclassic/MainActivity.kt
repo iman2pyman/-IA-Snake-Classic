@@ -111,8 +111,7 @@ class MainActivity : Activity() {
 
     private fun recordHighScore(value: Int) {
         if (value <= 0) return
-        highScores.add(value)
-        val top = highScores.sortedDescending().take(5)
+        val top = SnakeRules.topScores(highScores, value)
         highScores.clear()
         highScores.addAll(top)
         getPreferences(MODE_PRIVATE).edit()

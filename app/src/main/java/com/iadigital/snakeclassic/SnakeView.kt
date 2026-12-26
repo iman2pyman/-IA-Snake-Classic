@@ -86,6 +86,7 @@ class SnakeView(
     fun currentLevel(): Int = speedLevel
     fun currentMaze(): Int = maze
     fun currentScore(): Int = score
+    fun isGameOver(): Boolean = gameOver
 
     fun turn(newDirection: Int) {
         if (newDirection !in UP..LEFT) return

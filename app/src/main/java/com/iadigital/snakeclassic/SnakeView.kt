@@ -86,10 +86,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         // Accept at most one turn between game ticks. Otherwise two quick
         // perpendicular inputs could combine into a 180-degree reversal
         // before the snake has physically moved.
-        if (queuedDirection != direction) return
-        if (!SnakeRules.isReverseDirection(direction, newDirection)) {
-            queuedDirection = newDirection
-        }
+        if (!SnakeRules.canAcceptDirection(direction, queuedDirection, newDirection)) return
+        queuedDirection = newDirection
         // A new game and a resumed game wait for the player's next direction
         // input, matching the original keypad-driven start/resume behavior.
         if (!running && !gameOver) {
@@ -120,6 +118,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
 
     fun pause() {
         running = false
+        queuedDirection = direction
         handler.removeCallbacks(tick)
         invalidate()
     }
@@ -189,7 +188,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
                 playTone(ToneGenerator.TONE_PROP_BEEP, 75)
                 onScore(score)
                 placeFood()
-                if (SnakeRules.shouldSpawnBonus(foodsEaten)) placeBonus()
+                if (SnakeRules.shouldCreateBonus(foodsEaten, bonusFood != null)) placeBonus()
             }
             eatsBonus -> {
                 score += SnakeRules.bonusFoodScore(speedLevel, missedBonuses)

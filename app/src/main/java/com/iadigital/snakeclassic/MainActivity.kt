@@ -15,6 +15,7 @@ class MainActivity : Activity() {
     private var selectedLevel = 1
     private var selectedMaze = 0
     private var bestScore = 0
+    private var soundEnabled = true
     private var inGame = false
 
     private val shell = 0xFF202820.toInt()
@@ -25,6 +26,7 @@ class MainActivity : Activity() {
         window.statusBarColor = shell
         window.navigationBarColor = shell
         bestScore = getPreferences(MODE_PRIVATE).getInt("best_score", 0)
+        soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
         showMenu()
     }
 
@@ -83,6 +85,11 @@ class MainActivity : Activity() {
         mazes.addView(button("−") { selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu() })
         mazes.addView(button("+") { selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu() })
         page.addView(mazes)
+        page.addView(button("SOUND   ${if (soundEnabled) "ON" else "OFF"}") {
+            soundEnabled = !soundEnabled
+            getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
+            showMenu()
+        })
         page.addView(button("INSTRUCTIONS") { showInstructions() })
         setContentView(page)
     }
@@ -106,6 +113,7 @@ class MainActivity : Activity() {
             }
         }
         game.setOptions(selectedLevel, selectedMaze)
+        game.setSoundEnabled(soundEnabled)
         val page = basePage()
         page.addView(text("NOKIA 1100  •  SNAKE II", 14f))
         val stats = LinearLayout(this).apply { gravity = Gravity.CENTER }

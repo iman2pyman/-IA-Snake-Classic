@@ -36,6 +36,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     private var speedLevel = 1
     private var maze = 0
     private var running = false
+    private var startedOnce = false
     private var gameOver = false
     private var cellSize = 1f
     private var originX = 0f
@@ -82,6 +83,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     fun startOrPause() {
         if (gameOver) reset()
         running = !running
+        if (running) startedOnce = true
         handler.removeCallbacks(tick)
         if (running) handler.postDelayed(tick, tickInterval())
         invalidate()
@@ -102,7 +104,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         direction = RIGHT; queuedDirection = RIGHT
         score = 0; foodsEaten = 0
         bonusFood = null; bonusExpiresAt = 0L
-        gameOver = false; running = false
+        gameOver = false; running = false; startedOnce = false
         placeFood()
         onScore(score)
         invalidate()
@@ -219,7 +221,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
             pixel.textAlign = Paint.Align.CENTER
             pixel.typeface = android.graphics.Typeface.create("monospace", android.graphics.Typeface.BOLD)
             pixel.textSize = cellSize * 1.05f
-            canvas.drawText(if (gameOver) "GAME OVER" else "PRESS START",
+            canvas.drawText(when { gameOver -> "GAME OVER"; !startedOnce -> "PRESS START"; else -> "PAUSED" },
                 w / 2f, originY + ROWS * cellSize / 2f, pixel)
         }
         if (bonusFood != null) {

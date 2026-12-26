@@ -6,6 +6,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SnakeBoardTest {
+    @Test fun initialSnakeStartsOnWalkableCellsInEveryMaze() {
+        val initial = SnakeBoard.initialSnake()
+        assertEquals(3, initial.size)
+        assertEquals(SnakeBoard.Cell(SnakeBoard.COLUMNS / 2, SnakeBoard.ROWS / 2), initial.first())
+        assertEquals(3, initial.toSet().size)
+        for (maze in 0..SnakeRules.MAZE_COUNT) {
+            assertTrue(initial.none { SnakeBoard.isWall(it, maze) })
+        }
+    }
+
     @Test fun noMazeWrapsAcrossEveryBoardEdge() {
         assertEquals(SnakeBoard.Cell(0, 8),
             SnakeBoard.nextCell(SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 8), 1, 0))

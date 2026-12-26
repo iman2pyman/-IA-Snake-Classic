@@ -15,6 +15,12 @@ internal object SnakeRules {
     fun isReverseDirection(current: Int, requested: Int): Boolean =
         requested == (current + 2) % 4
 
+    fun canAcceptDirection(current: Int, queued: Int, requested: Int): Boolean =
+        queued == current && requested in 0..3 && !isReverseDirection(current, requested)
+
+    fun shouldCreateBonus(normalFoodsEaten: Int, bonusAlreadyActive: Boolean): Boolean =
+        !bonusAlreadyActive && shouldSpawnBonus(normalFoodsEaten)
+
     fun normalFoodScore(level: Int): Int = normalizeLevel(level)
 
     fun bonusScoreMultiplier(missedBonuses: Int): Int =

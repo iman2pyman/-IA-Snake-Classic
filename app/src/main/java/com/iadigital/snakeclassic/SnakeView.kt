@@ -44,8 +44,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     private var lastTouchX = 0f
     private var lastTouchY = 0f
     private val handler = Handler(Looper.getMainLooper())
-    private val lcd = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pixel = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val lcd = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
+    private val pixel = Paint().apply { isAntiAlias = false; isFilterBitmap = false; style = Paint.Style.FILL }
     private val ink = 0xFF263B2A.toInt()
     private val paper = 0xFFB8C99A.toInt()
     private val shade = 0xFFA9BB8D.toInt()
@@ -206,13 +206,13 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         originX = (w - cellSize * COLS) / 2f
         originY = (h - cellSize * ROWS) / 2f
         lcd.color = paper
-        canvas.drawRoundRect(RectF(0f, 0f, w, h), 10f, 10f, lcd)
+        canvas.drawRect(RectF(0f, 0f, w, h), lcd)
 
         // LCD dot matrix, without modern visible square grid lines.
         pixel.color = shade
         for (y in 0 until ROWS) for (x in 0 until COLS) {
             canvas.drawCircle(originX + (x + .5f) * cellSize, originY + (y + .5f) * cellSize,
-                maxOf(.45f, cellSize * .035f), pixel)
+                maxOf(.55f, cellSize * .045f), pixel)
         }
         for (y in 0 until ROWS) for (x in 0 until COLS) {
             val c = Cell(x, y)
@@ -226,7 +226,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
             pixel.color = ink
             pixel.textAlign = Paint.Align.CENTER
             pixel.typeface = android.graphics.Typeface.create("monospace", android.graphics.Typeface.BOLD)
-            pixel.textSize = cellSize * 1.05f
+            pixel.textSize = cellSize * 1.0f
             canvas.drawText(when { gameOver -> "GAME OVER"; !startedOnce -> "PRESS START"; else -> "PAUSED" },
                 w / 2f, originY + ROWS * cellSize / 2f, pixel)
         }

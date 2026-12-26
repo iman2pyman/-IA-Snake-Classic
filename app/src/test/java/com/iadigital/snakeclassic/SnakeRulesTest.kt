@@ -88,13 +88,19 @@ class SnakeRulesTest {
         assertFalse(SnakeRules.shouldSpawnBonus(0))
     }
 
+    @Test fun firstSpeedLevelIsAboutTwiceAsSlowAsThePreviousBuild() {
+        assertEquals(576L, SnakeRules.tickIntervalMs(1))
+        assertTrue(SnakeRules.tickIntervalMs(1) >= 2L * 286L)
+    }
+
     @Test fun higherSpeedLevelsNeverHaveLongerTickIntervals() {
         var previous = Long.MAX_VALUE
         for (level in 1..9) {
             val current = SnakeRules.tickIntervalMs(level)
             assertTrue(current < previous)
-            assertTrue(current >= 94L)
+            assertTrue(current >= 160L)
             previous = current
         }
+        assertEquals(160L, previous)
     }
 }

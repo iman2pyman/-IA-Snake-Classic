@@ -58,6 +58,12 @@ class SnakeView(
     private var tones: ToneGenerator? = ToneGenerator(AudioManager.STREAM_MUSIC, 45)
     private val lcd = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
     private val pixel = Paint().apply { isAntiAlias = false; isFilterBitmap = false; style = Paint.Style.FILL }
+    private val bodyPaint = Paint().apply {
+        isAntiAlias = true
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
     private val ink = 0xFF263B2A.toInt()
     private val paper = 0xFFB8C99A.toInt()
     private val shade = 0xFFA9BB8D.toInt()
@@ -229,11 +235,18 @@ class SnakeView(
         super.onDraw(canvas)
         val w = width.toFloat()
         val h = height.toFloat()
-        cellSize = minOf((w - 18f) / COLS, (h - 18f) / ROWS)
+        // Keep the playable LCD panel proportional to the original 30x20 grid.
+        // The unused space is now a dark Nokia-style bezel, not fake LCD area.
+        canvas.drawColor(0xFF171D17.toInt())
+        cellSize = minOf((w - 30f) / COLS, (h - 30f) / ROWS)
         originX = (w - cellSize * COLS) / 2f
         originY = (h - cellSize * ROWS) / 2f
         lcd.color = paper
-        canvas.drawRect(RectF(0f, 0f, w, h), lcd)
+        canvas.drawRoundRect(
+            RectF(originX - 3f, originY - 3f,
+                originX + cellSize * COLS + 3f, originY + cellSize * ROWS + 3f),
+            3f, 3f, lcd
+        )
 
         // LCD dot matrix, without modern visible square grid lines.
         pixel.color = shade
@@ -247,7 +260,7 @@ class SnakeView(
         }
         drawCell(canvas, food, .12f)
         bonusFood?.let { drawBonus(canvas, it) }
-        snake.forEachIndexed { index, c -> drawCell(canvas, c, if (index == 0) .02f else .09f) }
+        drawSnake(canvas)
 
         if (!running || gameOver) {
             pixel.color = ink
@@ -273,6 +286,21 @@ class SnakeView(
             val seconds = SnakeRules.bonusSecondsRemaining(countdownNow, bonusExpiresAt)
             canvas.drawText("B:$seconds", originX + COLS * cellSize, originY - cellSize * .3f, pixel)
         }
+    }
+
+
+    /** Draw one connected ribbon instead of separated square body segments. */
+    private fun drawSnake(canvas: Canvas) {
+        if (snake.isEmpty()) return
+        val path = android.graphics.Path()
+        snake.forEachIndexed { index, cell ->
+            val cx = originX + (cell.x + .5f) * cellSize
+            val cy = originY + (cell.y + .5f) * cellSize
+            if (index == 0) path.moveTo(cx, cy) else path.lineTo(cx, cy)
+        }
+        bodyPaint.color = ink
+        bodyPaint.strokeWidth = cellSize * .88f
+        canvas.drawPath(path, bodyPaint)
     }
 
     private fun drawCell(canvas: Canvas, c: Cell, inset: Float) {

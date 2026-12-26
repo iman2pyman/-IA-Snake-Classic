@@ -44,6 +44,18 @@ internal object SnakeBoard {
     ): Boolean =
         !isWall(cell, maze) && cell !in snake && cell != food && cell != bonus
 
+    fun availableSpawnCells(
+        maze: Int,
+        snake: Collection<Cell>,
+        food: Cell? = null,
+        bonus: Cell? = null
+    ): List<Cell> = buildList {
+        for (y in 0 until ROWS) for (x in 0 until COLUMNS) {
+            val cell = Cell(x, y)
+            if (isAvailableForSpawn(cell, maze, snake, food, bonus)) add(cell)
+        }
+    }
+
     fun wouldCollide(
         next: Cell,
         snake: Collection<Cell>,

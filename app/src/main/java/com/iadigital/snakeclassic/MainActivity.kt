@@ -112,6 +112,7 @@ class MainActivity : Activity() {
     }
 
     private fun recordHighScore(value: Int) {
+        savedGame = null
         if (value <= 0) return
         val top = SnakeRules.topScores(highScores, value)
         highScores.clear()
@@ -149,6 +150,7 @@ class MainActivity : Activity() {
 
     private fun continueGame() {
         val previous = savedGame ?: return
+        savedGame = null
         game = previous
         game.setSoundEnabled(soundEnabled)
         showGameScreen()

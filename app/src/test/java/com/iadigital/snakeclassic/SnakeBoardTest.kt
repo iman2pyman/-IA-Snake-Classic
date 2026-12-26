@@ -1,0 +1,59 @@
+package com.iadigital.snakeclassic
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SnakeBoardTest {
+    @Test fun noMazeWrapsAcrossEveryBoardEdge() {
+        assertEquals(SnakeBoard.Cell(0, 8),
+            SnakeBoard.nextCell(SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 8), 1, 0))
+        assertEquals(SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 8),
+            SnakeBoard.nextCell(SnakeBoard.Cell(0, 8), 3, 0))
+        assertEquals(SnakeBoard.Cell(12, 0),
+            SnakeBoard.nextCell(SnakeBoard.Cell(12, SnakeBoard.ROWS - 1), 2, 0))
+        assertEquals(SnakeBoard.Cell(12, SnakeBoard.ROWS - 1),
+            SnakeBoard.nextCell(SnakeBoard.Cell(12, 0), 0, 0))
+    }
+
+    @Test fun mazesDoNotWrapAndTreatOutsideCellsAsWalls() {
+        for (maze in 1..SnakeRules.MAZE_COUNT) {
+            val outside = SnakeBoard.nextCell(
+                SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 8), 1, maze
+            )
+            assertEquals(SnakeBoard.COLUMNS, outside.x)
+            assertTrue(SnakeBoard.isWall(outside, maze))
+        }
+    }
+
+    @Test fun perimeterMazeHasClosedBorderAndOpenInterior() {
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(0, 10), 1))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(29, 10), 1))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(10, 0), 1))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(10, 19), 1))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(10, 10), 1))
+    }
+
+    @Test fun mazeTwoHorizontalBarriersMatchConfiguredSegments() {
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(12, 6), 2))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(12, 13), 2))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(4, 6), 2))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(25, 13), 2))
+    }
+
+    @Test fun mazeThreeVerticalBarriersMatchConfiguredSegments() {
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(9, 10), 3))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(20, 10), 3))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(9, 2), 3))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(20, 17), 3))
+    }
+
+    @Test fun noMazeHasNoInteriorWalls() {
+        for (y in 0 until SnakeBoard.ROWS) {
+            for (x in 0 until SnakeBoard.COLUMNS) {
+                assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(x, y), 0))
+            }
+        }
+    }
+}

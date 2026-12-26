@@ -165,6 +165,12 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     }
 
     private fun step() {
+        val now = SystemClock.uptimeMillis()
+        if (bonusFood != null && SnakeRules.isBonusExpired(now, bonusExpiresAt)) {
+            bonusFood = null
+            bonusExpiresAt = 0L
+            missedBonuses++
+        }
         direction = queuedDirection
         val next = nextCell(snake.first())
         val eatsNormal = next == food
@@ -196,11 +202,6 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
             else -> snake.removeLast()
         }
 
-        if (bonusFood != null && SystemClock.uptimeMillis() >= bonusExpiresAt) {
-            bonusFood = null
-            bonusExpiresAt = 0L
-            missedBonuses++
-        }
     }
 
     override fun onDraw(canvas: Canvas) {

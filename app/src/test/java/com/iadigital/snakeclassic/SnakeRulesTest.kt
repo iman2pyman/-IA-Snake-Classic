@@ -57,6 +57,14 @@ class SnakeRulesTest {
         assertTrue(SnakeRules.isBonusExpired(7_001L, 7_000L))
     }
 
+    @Test fun bonusCountdownUsesCeilingSecondsAndNeverGoesNegative() {
+        assertEquals(7, SnakeRules.bonusSecondsRemaining(0L, 7_000L))
+        assertEquals(6, SnakeRules.bonusSecondsRemaining(1_000L, 7_000L))
+        assertEquals(1, SnakeRules.bonusSecondsRemaining(6_001L, 7_000L))
+        assertEquals(0, SnakeRules.bonusSecondsRemaining(7_000L, 7_000L))
+        assertEquals(0, SnakeRules.bonusSecondsRemaining(8_000L, 7_000L))
+    }
+
     @Test fun bonusCountdownIsFrozenForTheWholePauseDuration() {
         assertEquals(12_000L, SnakeRules.resumeBonusExpiry(7_000L, 5_000L, 10_000L))
         assertEquals(7_000L, SnakeRules.resumeBonusExpiry(7_000L, 0L, 10_000L))

@@ -84,7 +84,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         // perpendicular inputs could combine into a 180-degree reversal
         // before the snake has physically moved.
         if (queuedDirection != direction) return
-        if (newDirection != (direction + 2) % 4) {
+        if (!SnakeRules.isReverseDirection(direction, newDirection)) {
             queuedDirection = newDirection
         }
         // A new game and a resumed game wait for the player's next direction
@@ -136,7 +136,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         invalidate()
     }
 
-    private fun tickInterval(): Long = (310L - speedLevel * 24L).coerceAtLeast(94L)
+    private fun tickInterval(): Long = SnakeRules.tickIntervalMs(speedLevel)
 
     private fun isWall(c: Cell): Boolean {
         if (c.x !in 0 until COLS || c.y !in 0 until ROWS) return true
@@ -198,14 +198,14 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         when {
             eatsNormal -> {
                 foodsEaten++
-                score += speedLevel
+                score += SnakeRules.normalFoodScore(speedLevel)
                 playTone(ToneGenerator.TONE_PROP_BEEP, 75)
                 onScore(score)
                 placeFood()
-                if (foodsEaten % 5 == 0) placeBonus()
+                if (SnakeRules.shouldSpawnBonus(foodsEaten)) placeBonus()
             }
             eatsBonus -> {
-                score += speedLevel * 3
+                score += SnakeRules.bonusFoodScore(speedLevel)
                 playTone(ToneGenerator.TONE_PROP_ACK, 130)
                 onScore(score)
                 bonusFood = null

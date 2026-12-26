@@ -9,9 +9,9 @@ An offline Android recreation of the Nokia 1100 Snake II experience. The project
 - Classic numeric controls: 2/4/6/8 for directions and * / # for relative left/right turns.
 - Nine selectable speed levels.
 - Six field choices: no maze plus five obstacle layouts.
-- Normal food, snake growth, timed bonus food, collision handling, current score, and locally persisted best score.
+- Normal food, snake growth, timed bonus food, collision handling, current score, locally persisted best score, and a persistent top-five high-score table.
 - Synthesized Android tone effects for normal food, bonus food, and collision; sound can be toggled and the preference is persisted.
-- Bonus countdown is frozen while paused and resumes with the remaining time preserved.
+- Bonus countdown is frozen while paused and resumes with the remaining time preserved; overdue bonuses are expired before a pause can freeze them.
 - Initial snake placement is centralized and tested against every selectable field.
 - Nokia-inspired monochrome menu and controls.
 
@@ -23,7 +23,7 @@ The following broad rules are supported by public Snake II references:
 - The clear field has no walls and wraps at the screen edges.
 - There are five mazes; Maze 1 is described as a perimeter wall and later mazes become more complex.
 - A bonus item appears after five normal foods, remains briefly, awards a higher score, and does not grow the snake.
-- The numeric and relative-turn controls are documented for Snake II.
+- The numeric and relative-turn controls are documented for Snake II; the C/action key pauses the game.
 
 The current implementation follows the broad scoring relationship of 1–9 points for normal food and three times that value for a bonus item. The current five obstacle layouts are still hand-authored approximations; they are **not yet certified as the original Nokia 1100 maze maps**. The tick intervals and bonus lifetime also need device/gameplay comparison before they can be called original timings. Synthesized tones are functional placeholders, not verified recordings or exact waveform recreations of Nokia sounds.
 

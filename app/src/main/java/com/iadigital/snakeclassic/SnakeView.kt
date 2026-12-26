@@ -166,8 +166,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         val next = nextCell(snake.first())
         val eatsNormal = next == food
         val eatsBonus = next == bonusFood
-        val movingIntoVacatedTail = next == snake.last() && !eatsNormal
-        if (isWall(next) || (next in snake && !movingIntoVacatedTail)) {
+        if (SnakeBoard.wouldCollide(next, snake, maze, eatsNormal)) {
             gameOver = true; running = false; handler.removeCallbacks(tick)
             playTone(ToneGenerator.TONE_PROP_NACK, 220)
             return

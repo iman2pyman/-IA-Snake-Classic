@@ -15,6 +15,7 @@ class MainActivity : Activity() {
     private var selectedLevel = 1
     private var selectedMaze = 0
     private var bestScore = 0
+    private val highScores = mutableListOf<Int>()
     private var soundEnabled = true
     private var inGame = false
 
@@ -26,6 +27,8 @@ class MainActivity : Activity() {
         window.statusBarColor = shell
         window.navigationBarColor = shell
         bestScore = getPreferences(MODE_PRIVATE).getInt("best_score", 0)
+        highScores.addAll(getPreferences(MODE_PRIVATE).getString("high_scores", "")
+            .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.sortedDescending().take(5))
         soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
         showMenu()
     }
@@ -75,6 +78,7 @@ class MainActivity : Activity() {
         page.addView(text("SNAKE II", 24f))
         page.addView(text("BEST SCORE  %04d".format(bestScore), 14f))
         page.addView(button("NEW GAME") { startGame() })
+        page.addView(button("HIGH SCORES") { showHighScores() })
         page.addView(text("LEVEL   $selectedLevel / 9"))
         val levels = LinearLayout(this).apply { gravity = Gravity.CENTER }
         levels.addView(button("−") { selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu() })
@@ -94,6 +98,30 @@ class MainActivity : Activity() {
         setContentView(page)
     }
 
+    private fun showHighScores() {
+        val lines = if (highScores.isEmpty()) "NO SCORES YET" else highScores.mapIndexed { index, value ->
+            "%d. %04d".format(index + 1, value)
+        }.joinToString("\n")
+        AlertDialog.Builder(this)
+            .setTitle("HIGH SCORES")
+            .setMessage(lines)
+            .setPositiveButton("OK", null)
+            .show()
+    }
+
+    private fun recordHighScore(value: Int) {
+        if (value <= 0) return
+        highScores.add(value)
+        val top = highScores.sortedDescending().take(5)
+        highScores.clear()
+        highScores.addAll(top)
+        getPreferences(MODE_PRIVATE).edit()
+            .putString("high_scores", highScores.joinToString(","))
+            .putInt("best_score", highScores.firstOrNull() ?: bestScore)
+            .apply()
+        bestScore = maxOf(bestScore, value)
+    }
+
     private fun showInstructions() {
         AlertDialog.Builder(this)
             .setTitle("SNAKE II")
@@ -105,13 +133,13 @@ class MainActivity : Activity() {
     private fun startGame() {
         inGame = true
         scoreView = text("SCORE 0000", 14f)
-        game = SnakeView(this) { value ->
+        game = SnakeView(this, onScore = { value ->
             scoreView.text = "SCORE %04d".format(value)
             if (value > bestScore) {
                 bestScore = value
                 getPreferences(MODE_PRIVATE).edit().putInt("best_score", bestScore).apply()
             }
-        }
+        }, onGameOver = { value -> recordHighScore(value) })
         game.setOptions(selectedLevel, selectedMaze)
         game.setSoundEnabled(soundEnabled)
         val page = basePage()

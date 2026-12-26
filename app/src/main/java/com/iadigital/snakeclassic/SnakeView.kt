@@ -12,7 +12,8 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
-import kotlin.random.Random
+
+private typealias Cell = SnakeBoard.Cell
 
 /** Snake II-style rules and monochrome LCD renderer. */
 class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(context) {
@@ -21,8 +22,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         const val RIGHT = 1
         const val DOWN = 2
         const val LEFT = 3
-        private const val COLS = 30
-        private const val ROWS = 20
+        private const val COLS = SnakeBoard.COLUMNS
+        private const val ROWS = SnakeBoard.ROWS
         private const val BONUS_LIFETIME_MS = 7_000L
     }
 
@@ -138,30 +139,9 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
 
     private fun tickInterval(): Long = SnakeRules.tickIntervalMs(speedLevel)
 
-    private fun isWall(c: Cell): Boolean {
-        if (c.x !in 0 until COLS || c.y !in 0 until ROWS) return true
-        val border = c.x == 0 || c.x == COLS - 1 || c.y == 0 || c.y == ROWS - 1
-        return when (maze) {
-            0 -> false
-            1 -> border
-            2 -> border || (c.x in 5..24 && c.y == 6) || (c.x in 5..24 && c.y == 13)
-            3 -> border || (c.x == 9 && c.y in 3..16) || (c.x == 20 && c.y in 3..16)
-            4 -> border || (c.y == 6 && c.x in 3..11) || (c.y == 14 && c.x in 18..26) ||
-                (c.x == 14 && c.y in 2..8) || (c.x == 15 && c.y in 12..17)
-            else -> border || (c.x in 5..24 && c.y == 5) || (c.x in 5..24 && c.y == 14) ||
-                (c.x == 6 && c.y in 6..13) || (c.x == 23 && c.y in 6..13)
-        }
-    }
+    private fun isWall(c: Cell): Boolean = SnakeBoard.isWall(c, maze)
 
-    private fun nextCell(head: Cell): Cell {
-        val raw = when (direction) {
-            UP -> Cell(head.x, head.y - 1)
-            RIGHT -> Cell(head.x + 1, head.y)
-            DOWN -> Cell(head.x, head.y + 1)
-            else -> Cell(head.x - 1, head.y)
-        }
-        return if (maze == 0) Cell((raw.x + COLS) % COLS, (raw.y + ROWS) % ROWS) else raw
-    }
+    private fun nextCell(head: Cell): Cell = SnakeBoard.nextCell(head, direction, maze)
 
     private fun randomFreeCell(exclude: Cell? = null): Cell? {
         val free = ArrayList<Cell>()

@@ -124,7 +124,15 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     }
 
     fun pause() {
-        if (running) pausedAtMs = SystemClock.uptimeMillis()
+        if (running) {
+            val now = SystemClock.uptimeMillis()
+            if (bonusFood != null && SnakeRules.isBonusExpired(now, bonusExpiresAt)) {
+                bonusFood = null
+                bonusExpiresAt = 0L
+                missedBonuses++
+            }
+            pausedAtMs = now
+        }
         running = false
         queuedDirection = direction
         handler.removeCallbacks(tick)
@@ -248,7 +256,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
             pixel.textAlign = Paint.Align.RIGHT
             pixel.textSize = cellSize * .8f
             val countdownNow = if (!running && pausedAtMs > 0L) pausedAtMs else SystemClock.uptimeMillis()
-            val seconds = ((bonusExpiresAt - countdownNow).coerceAtLeast(0L) / 1000L) + 1
+            val seconds = SnakeRules.bonusSecondsRemaining(countdownNow, bonusExpiresAt)
             canvas.drawText("B:$seconds", originX + COLS * cellSize, originY - cellSize * .3f, pixel)
         }
     }

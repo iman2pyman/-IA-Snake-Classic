@@ -11,6 +11,8 @@ An offline Android recreation of the Nokia 1100 Snake II experience. The project
 - Six field choices: no maze plus five obstacle layouts.
 - Normal food, snake growth, timed bonus food, collision handling, current score, and locally persisted best score.
 - Synthesized Android tone effects for normal food, bonus food, and collision; sound can be toggled and the preference is persisted.
+- Bonus countdown is frozen while paused and resumes with the remaining time preserved.
+- Initial snake placement is centralized and tested against every selectable field.
 - Nokia-inspired monochrome menu and controls.
 
 ## Verified Snake II rules vs. remaining fidelity work

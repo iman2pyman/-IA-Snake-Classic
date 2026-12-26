@@ -17,7 +17,11 @@ import kotlin.math.abs
 private typealias Cell = SnakeBoard.Cell
 
 /** Snake II-style rules and monochrome LCD renderer. */
-class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(context) {
+class SnakeView(
+    context: Context,
+    private val onScore: (Int) -> Unit,
+    private val onGameOver: (Int) -> Unit = {}
+) : View(context) {
     companion object {
         const val UP = 0
         const val RIGHT = 1
@@ -161,9 +165,17 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     private fun randomFreeCell(exclude: Cell? = null): Cell? =
         SnakeBoard.availableSpawnCells(maze, snake, exclude, bonusFood).randomOrNull()
 
+    private fun finishGame() {
+        if (gameOver) return
+        gameOver = true
+        running = false
+        handler.removeCallbacks(tick)
+        onGameOver(score)
+    }
+
     private fun placeFood() {
         val next = randomFreeCell()
-        if (next == null) { gameOver = true; running = false } else food = next
+        if (next == null) finishGame() else food = next
     }
 
     private fun placeBonus() {
@@ -183,7 +195,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         val eatsNormal = next == food
         val eatsBonus = next == bonusFood
         if (SnakeBoard.wouldCollide(next, snake, maze, eatsNormal)) {
-            gameOver = true; running = false; handler.removeCallbacks(tick)
+            finishGame()
             playTone(ToneGenerator.TONE_PROP_NACK, 220)
             return
         }

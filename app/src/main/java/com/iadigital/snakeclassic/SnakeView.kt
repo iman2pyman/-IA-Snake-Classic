@@ -4,64 +4,80 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.view.MotionEvent
-import android.view.View
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.abs
 import kotlin.random.Random
 
+/** Snake II-style rules and monochrome LCD renderer. */
 class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(context) {
     companion object {
         const val UP = 0
         const val RIGHT = 1
         const val DOWN = 2
         const val LEFT = 3
+        private const val COLS = 24
+        private const val ROWS = 30
+        private const val BONUS_LIFETIME_MS = 7_000L
     }
 
     private data class Cell(val x: Int, val y: Int)
-    private val cols = 24
-    private val rows = 30
     private val snake = ArrayDeque<Cell>()
     private var food = Cell(12, 15)
+    private var bonusFood: Cell? = null
+    private var bonusExpiresAt = 0L
+    private var foodsEaten = 0
     private var direction = RIGHT
     private var queuedDirection = RIGHT
     private var score = 0
+    private var speedLevel = 1
+    private var maze = 0
     private var running = false
     private var gameOver = false
     private var cellSize = 1f
     private var originX = 0f
     private var originY = 0f
+    private var lastTouchX = 0f
+    private var lastTouchY = 0f
     private val handler = Handler(Looper.getMainLooper())
     private val lcd = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pixel = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ink = 0xFF263B2A.toInt()
     private val paper = 0xFFB8C99A.toInt()
-    private val grid = 0xFFA9BB8D.toInt()
+    private val shade = 0xFFA9BB8D.toInt()
 
     private val tick = object : Runnable {
         override fun run() {
             if (!running || gameOver) return
             step()
             invalidate()
-            handler.postDelayed(this, (190L - (score / 5) * 7L).coerceAtLeast(75L))
+            if (running) handler.postDelayed(this, tickInterval())
         }
     }
 
-    init {
-        isFocusable = true
+    init { isFocusable = true; reset() }
+
+    fun setOptions(level: Int = speedLevel, mazeNumber: Int = maze) {
+        speedLevel = level.coerceIn(1, 9)
+        maze = mazeNumber.coerceIn(0, 5)
         reset()
     }
+    fun currentLevel(): Int = speedLevel
+    fun currentMaze(): Int = maze
 
     fun turn(newDirection: Int) {
-        val opposite = (direction + 2) % 4
-        if (newDirection != opposite) queuedDirection = newDirection
+        if (newDirection !in UP..LEFT) return
+        if (newDirection != (direction + 2) % 4) queuedDirection = newDirection
     }
 
     fun startOrPause() {
         if (gameOver) reset()
         running = !running
         handler.removeCallbacks(tick)
-        if (running) handler.postDelayed(tick, 180)
+        if (running) handler.postDelayed(tick, tickInterval())
         invalidate()
     }
 
@@ -74,109 +90,169 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     fun reset() {
         handler.removeCallbacks(tick)
         snake.clear()
-        snake.add(Cell(8, 15))
-        snake.add(Cell(7, 15))
-        snake.add(Cell(6, 15))
-        direction = RIGHT
-        queuedDirection = RIGHT
-        score = 0
-        gameOver = false
-        running = false
+        val x = COLS / 2
+        val y = ROWS / 2
+        snake.add(Cell(x, y)); snake.add(Cell(x - 1, y)); snake.add(Cell(x - 2, y))
+        direction = RIGHT; queuedDirection = RIGHT
+        score = 0; foodsEaten = 0
+        bonusFood = null; bonusExpiresAt = 0L
+        gameOver = false; running = false
         placeFood()
         onScore(score)
         invalidate()
     }
 
-    private fun placeFood() {
-        repeat(500) {
-            val candidate = Cell(Random.nextInt(cols), Random.nextInt(rows))
-            if (!snake.contains(candidate)) {
-                food = candidate
-                return
-            }
+    private fun tickInterval(): Long = (310L - speedLevel * 24L).coerceAtLeast(94L)
+
+    private fun isWall(c: Cell): Boolean {
+        if (c.x !in 0 until COLS || c.y !in 0 until ROWS) return true
+        val border = c.x == 0 || c.x == COLS - 1 || c.y == 0 || c.y == ROWS - 1
+        return when (maze) {
+            0 -> false
+            1 -> border
+            2 -> border || (c.x in 5..18 && c.y == 10) || (c.x in 5..18 && c.y == 20)
+            3 -> border || (c.x == 7 && c.y in 4..24) || (c.x == 16 && c.y in 4..24)
+            4 -> border || (c.y == 9 && c.x in 3..9) || (c.y == 20 && c.x in 14..20) ||
+                (c.x == 11 && c.y in 4..13) || (c.x == 12 && c.y in 16..25)
+            else -> border || (c.x in 4..19 && c.y == 7) || (c.x in 4..19 && c.y == 22) ||
+                (c.x == 5 && c.y in 8..21) || (c.x == 18 && c.y in 8..21)
         }
     }
 
-    private fun step() {
-        direction = queuedDirection
-        val head = snake.first()
-        val next = when (direction) {
+    private fun nextCell(head: Cell): Cell {
+        val raw = when (direction) {
             UP -> Cell(head.x, head.y - 1)
             RIGHT -> Cell(head.x + 1, head.y)
             DOWN -> Cell(head.x, head.y + 1)
             else -> Cell(head.x - 1, head.y)
         }
-        if (next.x !in 0 until cols || next.y !in 0 until rows || next in snake) {
-            gameOver = true
-            running = false
-            handler.removeCallbacks(tick)
+        return if (maze == 0) Cell((raw.x + COLS) % COLS, (raw.y + ROWS) % ROWS) else raw
+    }
+
+    private fun randomFreeCell(exclude: Cell? = null): Cell? {
+        val free = ArrayList<Cell>()
+        for (y in 0 until ROWS) for (x in 0 until COLS) {
+            val c = Cell(x, y)
+            if (!isWall(c) && c !in snake && c != exclude && c != bonusFood) free.add(c)
+        }
+        return free.randomOrNull()
+    }
+
+    private fun placeFood() {
+        val next = randomFreeCell()
+        if (next == null) { gameOver = true; running = false } else food = next
+    }
+
+    private fun placeBonus() {
+        bonusFood = randomFreeCell(food)
+        if (bonusFood != null) bonusExpiresAt = SystemClock.uptimeMillis() + BONUS_LIFETIME_MS
+    }
+
+    private fun step() {
+        direction = queuedDirection
+        val next = nextCell(snake.first())
+        val eatsNormal = next == food
+        val eatsBonus = next == bonusFood
+        val movingIntoVacatedTail = next == snake.last() && !eatsNormal
+        if (isWall(next) || (next in snake && !movingIntoVacatedTail)) {
+            gameOver = true; running = false; handler.removeCallbacks(tick)
             return
         }
+
         snake.addFirst(next)
-        if (next == food) {
-            score += 10
-            onScore(score)
-            placeFood()
-        } else {
-            snake.removeLast()
+        when {
+            eatsNormal -> {
+                foodsEaten++
+                score += speedLevel
+                onScore(score)
+                placeFood()
+                if (foodsEaten % 5 == 0) placeBonus()
+            }
+            eatsBonus -> {
+                score += speedLevel * 3
+                onScore(score)
+                bonusFood = null
+                bonusExpiresAt = 0L
+                snake.removeLast()
+            }
+            else -> snake.removeLast()
+        }
+
+        if (bonusFood != null && SystemClock.uptimeMillis() >= bonusExpiresAt) {
+            bonusFood = null
+            bonusExpiresAt = 0L
         }
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val availableW = width.toFloat()
-        val availableH = height.toFloat()
-        cellSize = minOf((availableW - 20f) / cols, (availableH - 20f) / rows)
-        originX = (availableW - cellSize * cols) / 2f
-        originY = (availableH - cellSize * rows) / 2f
-
+        val w = width.toFloat()
+        val h = height.toFloat()
+        cellSize = minOf((w - 18f) / COLS, (h - 18f) / ROWS)
+        originX = (w - cellSize * COLS) / 2f
+        originY = (h - cellSize * ROWS) / 2f
         lcd.color = paper
-        canvas.drawRoundRect(RectF(0f, 0f, availableW, availableH), 16f, 16f, lcd)
-        lcd.color = grid
-        canvas.drawRect(originX, originY, originX + cols * cellSize, originY + rows * cellSize, lcd)
+        canvas.drawRoundRect(RectF(0f, 0f, w, h), 10f, 10f, lcd)
 
-        pixel.color = ink
-        pixel.style = Paint.Style.STROKE
-        pixel.strokeWidth = maxOf(1f, cellSize * 0.035f)
-        for (x in 0..cols) {
-            val px = originX + x * cellSize
-            canvas.drawLine(px, originY, px, originY + rows * cellSize, pixel)
+        // LCD dot matrix, without modern visible square grid lines.
+        pixel.color = shade
+        for (y in 0 until ROWS) for (x in 0 until COLS) {
+            canvas.drawCircle(originX + (x + .5f) * cellSize, originY + (y + .5f) * cellSize,
+                maxOf(.45f, cellSize * .035f), pixel)
         }
-        for (y in 0..rows) {
-            val py = originY + y * cellSize
-            canvas.drawLine(originX, py, originX + cols * cellSize, py, pixel)
+        for (y in 0 until ROWS) for (x in 0 until COLS) {
+            val c = Cell(x, y)
+            if (isWall(c)) drawCell(canvas, c, .02f)
         }
-        pixel.style = Paint.Style.FILL
-
-        drawCell(canvas, food, inset = 0.18f)
-        snake.forEachIndexed { index, cell -> drawCell(canvas, cell, if (index == 0) 0.04f else 0.12f) }
+        drawCell(canvas, food, .12f)
+        bonusFood?.let { drawBonus(canvas, it) }
+        snake.forEachIndexed { index, c -> drawCell(canvas, c, if (index == 0) .02f else .09f) }
 
         if (!running || gameOver) {
             pixel.color = ink
             pixel.textAlign = Paint.Align.CENTER
             pixel.typeface = android.graphics.Typeface.create("monospace", android.graphics.Typeface.BOLD)
-            pixel.textSize = cellSize * 1.15f
-            val message = if (gameOver) "GAME OVER" else "PRESS START"
-            canvas.drawText(message, width / 2f, originY + rows * cellSize / 2f, pixel)
+            pixel.textSize = cellSize * 1.05f
+            canvas.drawText(if (gameOver) "GAME OVER" else "PRESS START",
+                w / 2f, originY + ROWS * cellSize / 2f, pixel)
+        }
+        if (bonusFood != null) {
+            pixel.color = ink
+            pixel.textAlign = Paint.Align.RIGHT
+            pixel.textSize = cellSize * .8f
+            val seconds = ((bonusExpiresAt - SystemClock.uptimeMillis()).coerceAtLeast(0L) / 1000L) + 1
+            canvas.drawText("B:$seconds", originX + COLS * cellSize, originY - cellSize * .3f, pixel)
         }
     }
 
-    private fun drawCell(canvas: Canvas, cell: Cell, inset: Float) {
-        pixel.color = ink
-        val l = originX + cell.x * cellSize + cellSize * inset
-        val t = originY + cell.y * cellSize + cellSize * inset
-        val r = originX + (cell.x + 1) * cellSize - cellSize * inset
-        val b = originY + (cell.y + 1) * cellSize - cellSize * inset
-        canvas.drawRect(l, t, r, b, pixel)
+    private fun drawCell(canvas: Canvas, c: Cell, inset: Float) {
+        pixel.color = ink; pixel.style = Paint.Style.FILL
+        val l = originX + c.x * cellSize + cellSize * inset
+        val t = originY + c.y * cellSize + cellSize * inset
+        canvas.drawRect(l, t, originX + (c.x + 1) * cellSize - cellSize * inset,
+            originY + (c.y + 1) * cellSize - cellSize * inset, pixel)
+    }
+
+    private fun drawBonus(canvas: Canvas, c: Cell) {
+        pixel.color = ink; pixel.style = Paint.Style.STROKE
+        pixel.strokeWidth = maxOf(1f, cellSize * .12f)
+        val cx = originX + (c.x + .5f) * cellSize
+        val cy = originY + (c.y + .5f) * cellSize
+        canvas.drawCircle(cx, cy, cellSize * .34f, pixel)
+        pixel.style = Paint.Style.FILL
+        canvas.drawCircle(cx, cy, cellSize * .12f, pixel)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.action == MotionEvent.ACTION_UP) {
-            val dx = event.x - width / 2f
-            val dy = event.y - height / 2f
-            if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) turn(if (dx > 0) RIGHT else LEFT)
-            else turn(if (dy > 0) DOWN else UP)
-            return true
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> { lastTouchX = event.x; lastTouchY = event.y; return true }
+            MotionEvent.ACTION_UP -> {
+                val dx = event.x - lastTouchX
+                val dy = event.y - lastTouchY
+                if (abs(dx) > abs(dy) && abs(dx) > 12f) turn(if (dx > 0) RIGHT else LEFT)
+                else if (abs(dy) > 12f) turn(if (dy > 0) DOWN else UP)
+                return true
+            }
         }
         return true
     }

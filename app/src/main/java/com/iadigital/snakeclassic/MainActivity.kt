@@ -53,12 +53,12 @@ class MainActivity : Activity() {
         text = value
         textSize = 15f
         typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
-        setTextColor(keyText)
+        setTextColor(0xFF25313A.toInt())
         gravity = Gravity.CENTER
         minWidth = dp(72)
         minHeight = dp(54)
         setPadding(dp(14), dp(8), dp(14), dp(8))
-        background = keycapDrawable(0xFF65717A.toInt(), 0xFF29333D.toInt(), 11f)
+        background = keycapDrawable(0xFFE9ECE8.toInt(), 0xFF9DA7AA.toInt(), 11f)
         elevation = 5f
         isClickable = true
         isFocusable = true
@@ -93,12 +93,26 @@ class MainActivity : Activity() {
         setPadding(16, 16, 16, 18)
         background = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xFFA8B0B5.toInt(), 0xFF69747D.toInt(), 0xFF3C4650.toInt())
+            intArrayOf(0xFF46515A.toInt(), 0xFF161C22.toInt(), 0xFF303A43.toInt())
         ).apply {
-            setStroke(2, 0xFFC4C9CA.toInt())
-            cornerRadius = 30f
+            setStroke(3, 0xFF89939A.toInt())
+            cornerRadius = 34f
         }
         elevation = 9f
+    }
+
+
+    private fun facePanel(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(dp(11), dp(12), dp(11), dp(14))
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFFE2E5E1.toInt(), 0xFFB7BFC0.toInt(), 0xFFD8DCD8.toInt())
+        ).apply {
+            setStroke(2, 0xFFF3F4EF.toInt())
+            cornerRadius = 25f
+        }
     }
 
     private fun brandHeader(): LinearLayout = LinearLayout(this).apply {
@@ -112,7 +126,8 @@ class MainActivity : Activity() {
     private fun showMenu() {
         inGame = false
         val phone = phoneBody()
-        phone.addView(brandHeader())
+        val face = facePanel()
+        face.addView(brandHeader())
         val menuScreen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -125,26 +140,27 @@ class MainActivity : Activity() {
         }
         menuScreen.addView(text("SNAKE II", 24f, 0xFF263B2A.toInt()))
         menuScreen.addView(text("BEST SCORE  %04d".format(bestScore), 13f, 0xFF263B2A.toInt()))
-        phone.addView(menuScreen, LinearLayout.LayoutParams(-1, dp(170)))
-        phone.addView(button("NEW GAME") { startGame() })
-        if (savedGame != null) phone.addView(button("CONTINUE") { continueGame() })
-        phone.addView(button("HIGH SCORES") { showHighScores() })
-        phone.addView(text("SPEED  $selectedLevel / 9", 14f, 0xFF18232B.toInt()))
+        face.addView(menuScreen, LinearLayout.LayoutParams(-1, dp(170)))
+        face.addView(button("NEW GAME") { startGame() })
+        if (savedGame != null) face.addView(button("CONTINUE") { continueGame() })
+        face.addView(button("HIGH SCORES") { showHighScores() })
+        face.addView(text("SPEED  $selectedLevel / 9", 14f, 0xFF18232B.toInt()))
         val levels = LinearLayout(this).apply { gravity = Gravity.CENTER }
         levels.addView(button("−") { selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu() })
         levels.addView(button("+") { selectedLevel = (selectedLevel + 1).coerceAtMost(9); showMenu() })
-        phone.addView(levels)
-        phone.addView(text("MAZE  ${if (selectedMaze == 0) "NONE (0/5)" else "$selectedMaze / 5"}", 14f, 0xFF18232B.toInt()))
+        face.addView(levels)
+        face.addView(text("MAZE  ${if (selectedMaze == 0) "NONE (0/5)" else "$selectedMaze / 5"}", 14f, 0xFF18232B.toInt()))
         val mazes = LinearLayout(this).apply { gravity = Gravity.CENTER }
         mazes.addView(button("−") { selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu() })
         mazes.addView(button("+") { selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu() })
-        phone.addView(mazes)
-        phone.addView(button("SOUND  ${if (soundEnabled) "ON" else "OFF"}") {
+        face.addView(mazes)
+        face.addView(button("SOUND  ${if (soundEnabled) "ON" else "OFF"}") {
             soundEnabled = !soundEnabled
             getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
             showMenu()
         })
-        phone.addView(button("INSTRUCTIONS") { showInstructions() })
+        face.addView(button("INSTRUCTIONS") { showInstructions() })
+        phone.addView(face, LinearLayout.LayoutParams(-1, -2))
         val page = pageShell()
         page.addView(phone, LinearLayout.LayoutParams(-1, -2))
         setContentView(ScrollView(this).apply {
@@ -217,7 +233,7 @@ class MainActivity : Activity() {
             val key = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = keycapDrawable(0xFF9AA2A5.toInt(), 0xFF35404A.toInt(), 15f)
+                background = keycapDrawable(0xFFF0F1ED.toInt(), 0xFF9CA6A9.toInt(), 15f)
                 elevation = 6f
                 isClickable = true
                 isFocusable = true
@@ -225,14 +241,14 @@ class MainActivity : Activity() {
                     text = label
                     textSize = 19f
                     typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
-                    setTextColor(0xFFFFFFFF.toInt())
+                    setTextColor(0xFF27333B.toInt())
                     gravity = Gravity.CENTER
                 })
                 addView(TextView(this@MainActivity).apply {
                     text = letters[label].orEmpty()
                     textSize = 8f
                     letterSpacing = 0.08f
-                    setTextColor(0xFFD8E0E2.toInt())
+                    setTextColor(0xFF45525A.toInt())
                     gravity = Gravity.CENTER
                 })
                 setOnClickListener {
@@ -278,7 +294,8 @@ class MainActivity : Activity() {
         inGame = true
         scoreView = text("SCORE %04d".format(game.currentScore()), 13f, 0xFF1F2D22.toInt())
         val phone = phoneBody()
-        phone.addView(brandHeader())
+        val face = facePanel()
+        face.addView(brandHeader())
 
         val stats = LinearLayout(this).apply {
             gravity = Gravity.CENTER
@@ -290,7 +307,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(0, -2, 1f))
         stats.addView(text("MAZE ${if (game.currentMaze() == 0) "0" else game.currentMaze()}", 11f, 0xFF17242C.toInt()),
             LinearLayout.LayoutParams(0, -2, 1f))
-        phone.addView(stats)
+        face.addView(stats)
 
         val displayFrame = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -305,7 +322,7 @@ class MainActivity : Activity() {
             elevation = 5f
         }
         displayFrame.addView(game, LinearLayout.LayoutParams(-1, -1))
-        phone.addView(displayFrame, LinearLayout.LayoutParams(-1, dp(224)))
+        face.addView(displayFrame, LinearLayout.LayoutParams(-1, dp(224)))
 
         val keypad = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -329,7 +346,8 @@ class MainActivity : Activity() {
                 "0" -> game.startOrPause()
             }
         }
-        phone.addView(keypad)
+        face.addView(keypad)
+        phone.addView(face, LinearLayout.LayoutParams(-1, -2))
         val page = pageShell()
         page.addView(phone, LinearLayout.LayoutParams(-1, -2))
         setContentView(ScrollView(this).apply {

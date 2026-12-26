@@ -34,6 +34,6 @@ Useful references:
 
 - Android Studio with JDK 17.
 - Android SDK 35.
-- GitHub Actions runs Kotlin source compilation only:
-  `gradle --no-daemon :app:compileDebugKotlin`.
+- GitHub Actions verifies Kotlin compilation and JVM gameplay tests:
+  `gradle --no-daemon :app:compileDebugKotlin :app:testDebugUnitTest`.
 - **No APK is built, packaged, or uploaded during development.** APK packaging will be enabled only after the project is complete and the user explicitly approves that final step.

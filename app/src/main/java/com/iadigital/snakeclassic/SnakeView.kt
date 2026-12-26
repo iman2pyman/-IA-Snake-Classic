@@ -70,7 +70,12 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
 
     fun turn(newDirection: Int) {
         if (newDirection !in UP..LEFT) return
-        if (newDirection != (direction + 2) % 4) queuedDirection = newDirection
+        // Compare against the pending direction, not only the last committed
+        // direction. This prevents two rapid inputs in one tick from creating
+        // an unintended 180-degree reversal.
+        if (newDirection != (queuedDirection + 2) % 4) {
+            queuedDirection = newDirection
+        }
     }
 
     fun startOrPause() {

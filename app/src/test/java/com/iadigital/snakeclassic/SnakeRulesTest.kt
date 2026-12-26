@@ -38,6 +38,12 @@ class SnakeRulesTest {
         assertEquals(3, SnakeRules.bonusScoreMultiplier(-5))
     }
 
+    @Test fun bonusExpiresAtItsDeadlineBeforeItCanBeCollected() {
+        assertFalse(SnakeRules.isBonusExpired(6_999L, 7_000L))
+        assertTrue(SnakeRules.isBonusExpired(7_000L, 7_000L))
+        assertTrue(SnakeRules.isBonusExpired(7_001L, 7_000L))
+    }
+
     @Test fun bonusAppearsAfterEachFiveNormalFoods() {
         for (count in 1..30) {
             assertEquals(count % 5 == 0, SnakeRules.shouldSpawnBonus(count))

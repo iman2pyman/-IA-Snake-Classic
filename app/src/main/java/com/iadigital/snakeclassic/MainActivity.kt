@@ -173,7 +173,8 @@ class MainActivity : Activity() {
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_4 -> { game.turn(SnakeView.LEFT); return true }
                 KeyEvent.KEYCODE_STAR -> { game.turnRelative(-1); return true }
                 KeyEvent.KEYCODE_POUND -> { game.turnRelative(1); return true }
-                KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_ENTER -> { game.startOrPause(); return true }
+                KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_CENTER,
+                KeyEvent.KEYCODE_C -> { game.startOrPause(); return true }
             }
         }
         return super.dispatchKeyEvent(event)

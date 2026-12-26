@@ -17,3 +17,7 @@ Open this folder in Android Studio and run the `app` configuration.
 
 ## Fidelity note
 This is the first playable foundation, not yet a verified frame-for-frame reproduction of Nokia 1100 Snake II. The exact original maze layouts, level progression, timing, and screen typography need device/reference validation before claiming a faithful recreation.
+
+
+## Continuous integration
+GitHub Actions builds a debug APK on every push to `main` and uploads it as the `IA-Snake-Classic-debug` artifact.

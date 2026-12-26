@@ -5,7 +5,7 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
-import android.widget.Button
+import android.graphics.drawable.GradientDrawable
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -36,10 +36,24 @@ class MainActivity : Activity() {
         setPadding(8, 8, 8, 8)
     }
 
-    private fun button(value: String, action: () -> Unit): Button = Button(this).apply {
+    private fun button(value: String, action: () -> Unit): TextView = TextView(this).apply {
         text = value
         textSize = 14f
-        isAllCaps = false
+        typeface = android.graphics.Typeface.create(
+            "monospace", android.graphics.Typeface.BOLD
+        )
+        setTextColor(lcdText)
+        gravity = Gravity.CENTER
+        minWidth = 48
+        minHeight = 42
+        setPadding(12, 6, 12, 6)
+        background = GradientDrawable().apply {
+            setColor(0xFF303A30.toInt())
+            setStroke(2, 0xFF8FA17D.toInt())
+            cornerRadius = 3f
+        }
+        isClickable = true
+        isFocusable = true
         setOnClickListener { action() }
     }
 
@@ -53,6 +67,7 @@ class MainActivity : Activity() {
     private fun showMenu() {
         val page = basePage()
         page.addView(text("NOKIA 1100", 18f))
+        page.addView(text("____________________", 12f))
         page.addView(text("SNAKE II", 24f))
         page.addView(text("BEST SCORE  %04d".format(bestScore), 14f))
         page.addView(button("NEW GAME") { startGame() })
@@ -89,7 +104,7 @@ class MainActivity : Activity() {
         }
         game.setOptions(selectedLevel, selectedMaze)
         val page = basePage()
-        page.addView(text("SNAKE II", 16f))
+        page.addView(text("NOKIA 1100  •  SNAKE II", 14f))
         val stats = LinearLayout(this).apply { gravity = Gravity.CENTER }
         val modeView = text("L$selectedLevel  M$selectedMaze", 14f)
         stats.addView(scoreView, LinearLayout.LayoutParams(0, -2, 1f))

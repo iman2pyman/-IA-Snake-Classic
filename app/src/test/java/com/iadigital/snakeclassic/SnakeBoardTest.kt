@@ -49,6 +49,24 @@ class SnakeBoardTest {
         assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(20, 17), 3))
     }
 
+    @Test fun mazeFourUsesItsConfiguredOffsetBarriers() {
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(7, 6), 4))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(22, 14), 4))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(14, 5), 4))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(15, 15), 4))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(12, 6), 4))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(14, 9), 4))
+    }
+
+    @Test fun mazeFiveUsesItsConfiguredOuterAndInnerBarriers() {
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(12, 5), 5))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(12, 14), 5))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(6, 9), 5))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(23, 10), 5))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(4, 5), 5))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(6, 4), 5))
+    }
+
     @Test fun noMazeHasNoInteriorWalls() {
         for (y in 0 until SnakeBoard.ROWS) {
             for (x in 0 until SnakeBoard.COLUMNS) {

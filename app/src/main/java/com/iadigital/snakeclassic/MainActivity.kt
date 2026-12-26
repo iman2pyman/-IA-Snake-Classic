@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.graphics.drawable.GradientDrawable
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 class MainActivity : Activity() {
@@ -97,7 +98,10 @@ class MainActivity : Activity() {
             showMenu()
         })
         page.addView(button("INSTRUCTIONS") { showInstructions() })
-        setContentView(page)
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            addView(page)
+        })
     }
 
     private fun showHighScores() {

@@ -22,6 +22,13 @@ class SnakeRulesTest {
         }
     }
 
+    @Test fun onlyOneValidDirectionCanBeQueuedPerMovementTick() {
+        assertTrue(SnakeRules.canAcceptDirection(1, 1, 0))
+        assertFalse(SnakeRules.canAcceptDirection(1, 0, 2))
+        assertFalse(SnakeRules.canAcceptDirection(1, 1, 3))
+        assertFalse(SnakeRules.canAcceptDirection(1, 1, 8))
+    }
+
     @Test fun normalFoodAwardsPointsEqualToSpeedLevel() {
         for (level in 1..9) assertEquals(level, SnakeRules.normalFoodScore(level))
     }
@@ -36,6 +43,12 @@ class SnakeRulesTest {
         assertEquals(5, SnakeRules.bonusScoreMultiplier(2))
         assertEquals(49, SnakeRules.bonusFoodScore(7, missedBonuses = 4))
         assertEquals(3, SnakeRules.bonusScoreMultiplier(-5))
+    }
+
+    @Test fun activeBonusIsNotReplacedByAnotherBonusSpawn() {
+        assertFalse(SnakeRules.shouldCreateBonus(10, bonusAlreadyActive = true))
+        assertTrue(SnakeRules.shouldCreateBonus(10, bonusAlreadyActive = false))
+        assertFalse(SnakeRules.shouldCreateBonus(9, bonusAlreadyActive = false))
     }
 
     @Test fun bonusExpiresAtItsDeadlineBeforeItCanBeCollected() {

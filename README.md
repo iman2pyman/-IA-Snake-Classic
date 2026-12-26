@@ -1,23 +1,39 @@
 # IA Snake Classic
 
-An offline Android game recreating the simple monochrome LCD mood and controls of the Nokia 1100 Snake experience.
+An offline Android recreation of the Nokia 1100 Snake II experience. The project is developed incrementally in the existing repository and `main` branch.
 
 ## Current implementation
-- Monochrome green LCD-style playfield with a dot-matrix texture.
-- Snake movement by swipe and on-screen directional controls.
-- External keyboard support: arrow keys or 2/4/6/8; Space/Enter toggles pause.
-- Nine selectable speed levels.
-- Six playfield choices: no maze plus five obstacle layouts.
-- Score and locally saved best score.
-- Timed bonus food and collision handling.
-- Nokia-inspired monochrome menu and control styling.
 
-## Fidelity and known limitations
-This is an evolving recreation, not yet a verified frame-for-frame copy of the original Nokia 1100 game. The five maze layouts are currently hand-authored approximations and must be checked against reliable Nokia 1100 references. Sound, exact original timing/scoring, display proportions, and device-level validation remain on the development checklist.
+- Kotlin custom Canvas renderer with a monochrome green LCD palette and a dot-matrix texture.
+- Grid-based snake movement, swipe input, on-screen directional controls, and external keyboard support.
+- Classic numeric controls: 2/4/6/8 for directions and * / # for relative left/right turns.
+- Nine selectable speed levels.
+- Six field choices: no maze plus five obstacle layouts.
+- Normal food, snake growth, timed bonus food, collision handling, current score, and locally persisted best score.
+- Synthesized Android tone effects for normal food, bonus food, and collision; sound can be toggled and the preference is persisted.
+- Nokia-inspired monochrome menu and controls.
+
+## Verified Snake II rules vs. remaining fidelity work
+
+The following broad rules are supported by public Snake II references:
+
+- There are nine speed levels; higher levels are faster and award more points.
+- The clear field has no walls and wraps at the screen edges.
+- There are five mazes; Maze 1 is described as a perimeter wall and later mazes become more complex.
+- A bonus item appears after five normal foods, remains briefly, awards a higher score, and does not grow the snake.
+- The numeric and relative-turn controls are documented for Snake II.
+
+The current implementation follows the broad scoring relationship of 1–9 points for normal food and three times that value for a bonus item. The current five obstacle layouts are still hand-authored approximations; they are **not yet certified as the original Nokia 1100 maze maps**. The tick intervals and bonus lifetime also need device/gameplay comparison before they can be called original timings. Synthesized tones are functional placeholders, not verified recordings or exact waveform recreations of Nokia sounds.
+
+Useful references:
+- [Snake II controls, speed, mazes and bonus rules (Wikibooks)](https://en.wikibooks.org/wiki/Snake_II)
+- [Snake II gameplay reference for Brick 1100](https://visnalize.com/brick1100/games/snake)
+- [Nokia user manual: Snake II overview](https://www.instructionsmanuals.com/sites/default/files/2019-05/Nokia-8265-en.pdf#page=105)
 
 ## Development and verification
+
 - Android Studio with JDK 17.
 - Android SDK 35.
-- GitHub Actions currently runs Kotlin source compilation only:
+- GitHub Actions runs Kotlin source compilation only:
   `gradle --no-daemon :app:compileDebugKotlin`.
-- **No APK is built or uploaded during development.** APK packaging will be enabled only after the project is complete and the user approves that final step.
+- **No APK is built, packaged, or uploaded during development.** APK packaging will be enabled only after the project is complete and the user explicitly approves that final step.

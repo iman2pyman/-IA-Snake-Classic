@@ -27,6 +27,8 @@ class MainActivity : Activity() {
     private val lcdText = 0xFFE6EBDD.toInt()
     private val keyText = 0xFFF5F5EF.toInt()
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = 0xFF171D24.toInt()
@@ -54,9 +56,9 @@ class MainActivity : Activity() {
         typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
         setTextColor(keyText)
         gravity = Gravity.CENTER
-        minWidth = 72
-        minHeight = 54
-        setPadding(14, 8, 14, 8)
+        minWidth = dp(72)
+        minHeight = dp(54)
+        setPadding(dp(14), dp(8), dp(14), dp(8))
         background = keycapDrawable(0xFF65717A.toInt(), 0xFF29333D.toInt(), 11f)
         elevation = 5f
         isClickable = true
@@ -124,7 +126,7 @@ class MainActivity : Activity() {
         }
         menuScreen.addView(text("SNAKE II", 24f, 0xFF263B2A.toInt()))
         menuScreen.addView(text("BEST SCORE  %04d".format(bestScore), 13f, 0xFF263B2A.toInt()))
-        phone.addView(menuScreen, LinearLayout.LayoutParams(-1, 170))
+        phone.addView(menuScreen, LinearLayout.LayoutParams(-1, dp(170)))
         phone.addView(button("NEW GAME") { startGame() })
         if (savedGame != null) phone.addView(button("CONTINUE") { continueGame() })
         phone.addView(button("HIGH SCORES") { showHighScores() })
@@ -222,8 +224,8 @@ class MainActivity : Activity() {
                     onKey(label)
                 }
             }
-            val lp = LinearLayout.LayoutParams(0, 55, 1f)
-            lp.setMargins(5, 4, 5, 4)
+            val lp = LinearLayout.LayoutParams(0, dp(58), 1f)
+            lp.setMargins(dp(5), dp(4), dp(5), dp(4))
             row.addView(key, lp)
         }
         parent.addView(row, LinearLayout.LayoutParams(-1, -2))
@@ -260,7 +262,7 @@ class MainActivity : Activity() {
             elevation = 5f
         }
         displayFrame.addView(game, LinearLayout.LayoutParams(-1, -1))
-        phone.addView(displayFrame, LinearLayout.LayoutParams(-1, 224))
+        phone.addView(displayFrame, LinearLayout.LayoutParams(-1, dp(224)))
 
         val softKeys = LinearLayout(this).apply {
             gravity = Gravity.CENTER

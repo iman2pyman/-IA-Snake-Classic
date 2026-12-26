@@ -84,4 +84,28 @@ class SnakeBoardTest {
         )
     }
 
+    @Test fun spawnValidationRejectsWallsSnakeFoodAndBonus() {
+        val snake = listOf(SnakeBoard.Cell(10, 10), SnakeBoard.Cell(9, 10))
+        val candidate = SnakeBoard.Cell(12, 12)
+        assertTrue(SnakeBoard.isAvailableForSpawn(candidate, 1, snake))
+        assertFalse(SnakeBoard.isAvailableForSpawn(SnakeBoard.Cell(0, 5), 1, snake))
+        assertFalse(SnakeBoard.isAvailableForSpawn(snake.first(), 1, snake))
+        assertFalse(
+            SnakeBoard.isAvailableForSpawn(candidate, 1, snake, food = candidate)
+        )
+        assertFalse(
+            SnakeBoard.isAvailableForSpawn(candidate, 1, snake, bonus = candidate)
+        )
+    }
+
+    @Test fun spawnValidationAllowsOpenCellsInNoMaze() {
+        val snake = listOf(SnakeBoard.Cell(10, 10))
+        assertTrue(
+            SnakeBoard.isAvailableForSpawn(SnakeBoard.Cell(0, 0), 0, snake)
+        )
+        assertFalse(
+            SnakeBoard.isAvailableForSpawn(SnakeBoard.Cell(10, 10), 0, snake)
+        )
+    }
+
 }

@@ -46,20 +46,29 @@ class MainActivity : Activity() {
 
     private fun button(value: String, action: () -> Unit): TextView = TextView(this).apply {
         text = value
-        textSize = 14f
+        textSize = 15f
         typeface = android.graphics.Typeface.create(
-            "monospace", android.graphics.Typeface.BOLD
+            "sans-serif-condensed", android.graphics.Typeface.BOLD
         )
-        setTextColor(lcdText)
+        letterSpacing = 0.04f
+        setTextColor(0xFFE6EBDD.toInt())
         gravity = Gravity.CENTER
-        minWidth = 48
-        minHeight = 42
-        setPadding(12, 6, 12, 6)
-        background = GradientDrawable().apply {
-            setColor(0xFF303A30.toInt())
-            setStroke(2, 0xFF8FA17D.toInt())
-            cornerRadius = 3f
+        minWidth = 62
+        minHeight = 54
+        setPadding(14, 9, 14, 9)
+        val keycap = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF687166.toInt(), 0xFF303A31.toInt(), 0xFF202820.toInt())
+        ).apply {
+            setStroke(2, 0xFF9BA991.toInt())
+            cornerRadius = 10f
         }
+        background = android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x668FA17D.toInt()),
+            keycap,
+            null
+        )
+        elevation = 4f
         isClickable = true
         isFocusable = true
         setOnClickListener { action() }
@@ -82,12 +91,12 @@ class MainActivity : Activity() {
         page.addView(button("NEW GAME") { startGame() })
         if (savedGame != null) page.addView(button("CONTINUE") { continueGame() })
         page.addView(button("HIGH SCORES") { showHighScores() })
-        page.addView(text("LEVEL   $selectedLevel / 9"))
+        page.addView(text("SPEED   $selectedLevel / 9"))
         val levels = LinearLayout(this).apply { gravity = Gravity.CENTER }
         levels.addView(button("−") { selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu() })
         levels.addView(button("+") { selectedLevel = (selectedLevel + 1).coerceAtMost(9); showMenu() })
         page.addView(levels)
-        page.addView(text("MAZE   ${if (selectedMaze == 0) "NONE" else selectedMaze}"))
+        page.addView(text("MAZE   ${if (selectedMaze == 0) "NONE (0/5)" else "$selectedMaze / 5"}"))
         val mazes = LinearLayout(this).apply { gravity = Gravity.CENTER }
         mazes.addView(button("−") { selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu() })
         mazes.addView(button("+") { selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu() })
@@ -166,11 +175,24 @@ class MainActivity : Activity() {
         val page = basePage()
         page.addView(text("NOKIA 1100  •  SNAKE II", 14f))
         val stats = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        val modeView = text("L${game.currentLevel()}  M${game.currentMaze()}", 14f)
+        val modeView = text("SPEED ${game.currentLevel()}/9  •  MAZE ${if (game.currentMaze() == 0) "NONE" else game.currentMaze()}", 12f)
         stats.addView(scoreView, LinearLayout.LayoutParams(0, -2, 1f))
         stats.addView(modeView, LinearLayout.LayoutParams(0, -2, 1f))
         page.addView(stats)
-        page.addView(game, LinearLayout.LayoutParams(-1, 0, 1f))
+        val displayFrame = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(9, 9, 9, 9)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF596255.toInt(), 0xFF242B24.toInt(), 0xFF151B16.toInt())
+            ).apply {
+                setStroke(3, 0xFF89947F.toInt())
+                cornerRadius = 13f
+            }
+            elevation = 5f
+        }
+        displayFrame.addView(game, LinearLayout.LayoutParams(-1, -1))
+        page.addView(displayFrame, LinearLayout.LayoutParams(-1, 0, 1f))
         val up = LinearLayout(this).apply { gravity = Gravity.CENTER }
         up.addView(button("▲") { game.turn(SnakeView.UP) })
         val directions = LinearLayout(this).apply { gravity = Gravity.CENTER }

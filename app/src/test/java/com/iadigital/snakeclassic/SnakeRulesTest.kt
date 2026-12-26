@@ -26,8 +26,16 @@ class SnakeRulesTest {
         for (level in 1..9) assertEquals(level, SnakeRules.normalFoodScore(level))
     }
 
-    @Test fun bonusFoodAwardsThreeTimesNormalFoodScore() {
+    @Test fun bonusFoodStartsAtThreeTimesNormalScore() {
         for (level in 1..9) assertEquals(level * 3, SnakeRules.bonusFoodScore(level))
+    }
+
+    @Test fun eachMissedBonusIncreasesTheNextBonusMultiplier() {
+        assertEquals(3, SnakeRules.bonusScoreMultiplier(0))
+        assertEquals(4, SnakeRules.bonusScoreMultiplier(1))
+        assertEquals(5, SnakeRules.bonusScoreMultiplier(2))
+        assertEquals(7, SnakeRules.bonusFoodScore(7, missedBonuses = 4))
+        assertEquals(3, SnakeRules.bonusScoreMultiplier(-5))
     }
 
     @Test fun bonusAppearsAfterEachFiveNormalFoods() {

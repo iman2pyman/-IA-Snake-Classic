@@ -111,15 +111,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         }
         if (running) {
             pause()
-        } else if (!startedOnce) {
-            // The start action may begin a fresh game. Resuming a paused game
-            // is intentionally input-driven; the next direction key restarts it.
-            startedOnce = true
-            running = true
-            handler.removeCallbacks(tick)
-            handler.postDelayed(tick, tickInterval())
-            invalidate()
         }
+
     }
 
     fun pause() {
@@ -257,8 +250,16 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
             pixel.textAlign = Paint.Align.CENTER
             pixel.typeface = android.graphics.Typeface.create("monospace", android.graphics.Typeface.BOLD)
             pixel.textSize = cellSize * 1.0f
-            canvas.drawText(when { gameOver -> "GAME OVER"; !startedOnce -> "PRESS START"; else -> "PAUSED" },
-                w / 2f, originY + ROWS * cellSize / 2f, pixel)
+            val centerY = originY + ROWS * cellSize / 2f
+            val message = when {
+                gameOver -> listOf("GAME OVER")
+                !startedOnce -> listOf("PRESS DIRECTION")
+                else -> listOf("PAUSED", "PRESS DIRECTION")
+            }
+            message.forEachIndexed { index, line ->
+                canvas.drawText(line, w / 2f,
+                    centerY + (index - (message.size - 1) / 2f) * cellSize * 1.4f, pixel)
+            }
         }
         if (bonusFood != null) {
             pixel.color = ink

@@ -32,6 +32,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     private var bonusFood: Cell? = null
     private var bonusExpiresAt = 0L
     private var foodsEaten = 0
+    private var missedBonuses = 0
     private var direction = RIGHT
     private var queuedDirection = RIGHT
     private var score = 0
@@ -128,7 +129,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         val y = ROWS / 2
         snake.add(Cell(x, y)); snake.add(Cell(x - 1, y)); snake.add(Cell(x - 2, y))
         direction = RIGHT; queuedDirection = RIGHT
-        score = 0; foodsEaten = 0
+        score = 0; foodsEaten = 0; missedBonuses = 0
         bonusFood = null; bonusExpiresAt = 0L
         gameOver = false; running = false; startedOnce = false
         placeFood()
@@ -183,7 +184,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
                 if (SnakeRules.shouldSpawnBonus(foodsEaten)) placeBonus()
             }
             eatsBonus -> {
-                score += SnakeRules.bonusFoodScore(speedLevel)
+                score += SnakeRules.bonusFoodScore(speedLevel, missedBonuses)
                 playTone(ToneGenerator.TONE_PROP_ACK, 130)
                 onScore(score)
                 bonusFood = null
@@ -196,6 +197,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         if (bonusFood != null && SystemClock.uptimeMillis() >= bonusExpiresAt) {
             bonusFood = null
             bonusExpiresAt = 0L
+            missedBonuses++
         }
     }
 

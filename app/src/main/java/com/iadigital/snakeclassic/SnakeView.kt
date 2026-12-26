@@ -27,7 +27,6 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         private const val BONUS_LIFETIME_MS = 7_000L
     }
 
-    private data class Cell(val x: Int, val y: Int)
     private val snake = ArrayDeque<Cell>()
     private var food = Cell(12, 15)
     private var bonusFood: Cell? = null

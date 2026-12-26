@@ -6,6 +6,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SnakeRulesTest {
+    @Test fun highScoresAreSortedDescendingAndLimitedToFive() {
+        assertEquals(listOf(120, 90, 75, 40, 10),
+            SnakeRules.topScores(listOf(40, 120, 10, 90), 75))
+        assertEquals(listOf(120, 90, 75, 40, 10),
+            SnakeRules.topScores(listOf(40, 120, 10, 90, 75), 0))
+        assertEquals(emptyList<Int>(), SnakeRules.topScores(emptyList(), -1))
+        assertEquals(listOf(9, 8), SnakeRules.topScores(listOf(8, 9), 7, limit = 2))
+    }
+
     @Test fun speedLevelIsClampedToOriginalNineLevelRange() {
         assertEquals(1, SnakeRules.normalizeLevel(-3))
         assertEquals(1, SnakeRules.normalizeLevel(1))

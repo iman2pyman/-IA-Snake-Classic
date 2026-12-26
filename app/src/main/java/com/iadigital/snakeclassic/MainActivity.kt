@@ -131,7 +131,7 @@ class MainActivity : Activity() {
         page.addView(up)
         page.addView(directions)
         val actions = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        actions.addView(button("PAUSE / CONTINUE") { game.startOrPause() })
+        actions.addView(button("PAUSE") { game.startOrPause() })
         actions.addView(button("MENU") { game.pause(); showMenu() })
         page.addView(actions)
         setContentView(page)

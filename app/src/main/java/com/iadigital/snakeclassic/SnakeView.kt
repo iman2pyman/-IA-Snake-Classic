@@ -80,6 +80,12 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         }
     }
 
+    /** Rotate relative to the snake's current heading: -1 left, +1 right. */
+    fun turnRelative(quarterTurns: Int) {
+        if (quarterTurns != -1 && quarterTurns != 1) return
+        turn((direction + quarterTurns + 4) % 4)
+    }
+
     fun startOrPause() {
         if (gameOver) reset()
         running = !running

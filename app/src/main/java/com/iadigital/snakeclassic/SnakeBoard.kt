@@ -1,0 +1,48 @@
+package com.iadigital.snakeclassic
+
+/**
+ * Grid topology used by the renderer and game loop.
+ *
+ * The maze layouts here preserve the project's current hand-authored layouts;
+ * they are not claimed to be verified original Nokia maze maps.
+ */
+internal object SnakeBoard {
+    const val COLUMNS = 30
+    const val ROWS = 20
+
+    data class Cell(val x: Int, val y: Int)
+
+    fun isWall(cell: Cell, maze: Int): Boolean {
+        if (cell.x !in 0 until COLUMNS || cell.y !in 0 until ROWS) return true
+        val border = cell.x == 0 || cell.x == COLUMNS - 1 ||
+            cell.y == 0 || cell.y == ROWS - 1
+        return when (maze.coerceIn(0, SnakeRules.MAZE_COUNT)) {
+            0 -> false
+            1 -> border
+            2 -> border || (cell.x in 5..24 && cell.y == 6) ||
+                (cell.x in 5..24 && cell.y == 13)
+            3 -> border || (cell.x == 9 && cell.y in 3..16) ||
+                (cell.x == 20 && cell.y in 3..16)
+            4 -> border || (cell.y == 6 && cell.x in 3..11) ||
+                (cell.y == 14 && cell.x in 18..26) ||
+                (cell.x == 14 && cell.y in 2..8) ||
+                (cell.x == 15 && cell.y in 12..17)
+            else -> border || (cell.x in 5..24 && cell.y == 5) ||
+                (cell.x in 5..24 && cell.y == 14) ||
+                (cell.x == 6 && cell.y in 6..13) ||
+                (cell.x == 23 && cell.y in 6..13)
+        }
+    }
+
+    fun nextCell(head: Cell, direction: Int, maze: Int): Cell {
+        val raw = when (direction) {
+            0 -> Cell(head.x, head.y - 1)
+            1 -> Cell(head.x + 1, head.y)
+            2 -> Cell(head.x, head.y + 1)
+            else -> Cell(head.x - 1, head.y)
+        }
+        return if (maze.coerceIn(0, SnakeRules.MAZE_COUNT) == 0) {
+            Cell((raw.x + COLUMNS) % COLUMNS, (raw.y + ROWS) % ROWS)
+        } else raw
+    }
+}

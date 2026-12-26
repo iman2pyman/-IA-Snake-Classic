@@ -95,7 +95,7 @@ internal class NokiaSoundEngine {
                 val t = i.toDouble() / sampleRate
                 val wave = if (sin(2.0 * PI * note.hz * t) >= 0.0) 1.0 else -1.0
                 val attack = (i / (sampleRate * 0.004)).coerceAtMost(1.0)
-                val release = ((count - i) / (sampleRate * 0.012)).coerceAtMost(1).toDouble()
+                val release = ((count - i) / (sampleRate * 0.012)).coerceAtMost(1.0).toDouble()
                 val envelope = minOf(attack, release)
                 output[offset + i] = (wave * note.volume * envelope * Short.MAX_VALUE).toInt().toShort()
             }

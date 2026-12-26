@@ -1,8 +1,6 @@
 package com.iadigital.snakeclassic
 
 import android.content.Context
-import android.media.AudioManager
-import android.media.ToneGenerator
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -55,7 +53,7 @@ class SnakeView(
     private val swipeThreshold = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val handler = Handler(Looper.getMainLooper())
     private var soundEnabled = true
-    private var tones: ToneGenerator? = ToneGenerator(AudioManager.STREAM_MUSIC, 45)
+    private var soundEngine: NokiaSoundEngine? = NokiaSoundEngine()
     private val lcd = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
     private val pixel = Paint().apply { isAntiAlias = false; isFilterBitmap = false; style = Paint.Style.FILL }
     private val bodyPaint = Paint().apply {
@@ -85,9 +83,11 @@ class SnakeView(
         reset()
     }
     fun setSoundEnabled(enabled: Boolean) { soundEnabled = enabled }
-    private fun playTone(tone: Int, durationMs: Int) {
-        if (soundEnabled) tones?.startTone(tone, durationMs)
+    private fun playSound(cue: NokiaSoundEngine.Cue) {
+        if (soundEnabled) soundEngine?.play(cue)
     }
+
+    fun playUiClick() = playSound(NokiaSoundEngine.Cue.KEY)
 
     fun currentLevel(): Int = speedLevel
     fun currentMaze(): Int = maze
@@ -204,7 +204,7 @@ class SnakeView(
         val eatsBonus = next == bonusFood
         if (SnakeBoard.wouldCollide(next, snake, maze, eatsNormal)) {
             finishGame()
-            playTone(ToneGenerator.TONE_PROP_NACK, 220)
+            playSound(NokiaSoundEngine.Cue.CRASH)
             return
         }
 
@@ -213,14 +213,14 @@ class SnakeView(
             eatsNormal -> {
                 foodsEaten++
                 score += SnakeRules.normalFoodScore(speedLevel)
-                playTone(ToneGenerator.TONE_PROP_BEEP, 75)
+                playSound(NokiaSoundEngine.Cue.FOOD)
                 onScore(score)
                 placeFood()
                 if (SnakeRules.shouldCreateBonus(foodsEaten, bonusFood != null)) placeBonus()
             }
             eatsBonus -> {
                 score += SnakeRules.bonusFoodScore(speedLevel, missedBonuses)
-                playTone(ToneGenerator.TONE_PROP_ACK, 130)
+                playSound(NokiaSoundEngine.Cue.BONUS)
                 onScore(score)
                 bonusFood = null
                 bonusExpiresAt = 0L
@@ -323,13 +323,13 @@ class SnakeView(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (tones == null) tones = ToneGenerator(AudioManager.STREAM_MUSIC, 45)
+        if (soundEngine == null) soundEngine = NokiaSoundEngine()
     }
 
     override fun onDetachedFromWindow() {
         handler.removeCallbacks(tick)
-        tones?.release()
-        tones = null
+        soundEngine?.release()
+        soundEngine = null
         super.onDetachedFromWindow()
     }
 

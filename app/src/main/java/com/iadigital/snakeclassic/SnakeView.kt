@@ -11,6 +11,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import kotlin.math.abs
 
 private typealias Cell = SnakeBoard.Cell
@@ -46,6 +47,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     private var originY = 0f
     private var lastTouchX = 0f
     private var lastTouchY = 0f
+    private val swipeThreshold = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val handler = Handler(Looper.getMainLooper())
     private var soundEnabled = true
     private val tones = ToneGenerator(AudioManager.STREAM_MUSIC, 45)
@@ -280,8 +282,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
             MotionEvent.ACTION_UP -> {
                 val dx = event.x - lastTouchX
                 val dy = event.y - lastTouchY
-                if (abs(dx) > abs(dy) && abs(dx) > 12f) turn(if (dx > 0) RIGHT else LEFT)
-                else if (abs(dy) > 12f) turn(if (dy > 0) DOWN else UP)
+                if (abs(dx) > abs(dy) && abs(dx) > swipeThreshold) turn(if (dx > 0) RIGHT else LEFT)
+                else if (abs(dy) > swipeThreshold) turn(if (dy > 0) DOWN else UP)
                 return true
             }
         }

@@ -32,6 +32,11 @@ internal object SnakeRules {
     fun isBonusExpired(nowMs: Long, expiresAtMs: Long): Boolean =
         nowMs >= expiresAtMs
 
+    fun bonusSecondsRemaining(nowMs: Long, expiresAtMs: Long): Int {
+        val remaining = (expiresAtMs - nowMs).coerceAtLeast(0L)
+        return ((remaining + 999L) / 1_000L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
     /** Preserve a bonus countdown while gameplay is paused. */
     fun resumeBonusExpiry(expiresAtMs: Long, pausedAtMs: Long, resumedAtMs: Long): Long {
         if (pausedAtMs <= 0L || resumedAtMs <= pausedAtMs || expiresAtMs <= 0L) return expiresAtMs

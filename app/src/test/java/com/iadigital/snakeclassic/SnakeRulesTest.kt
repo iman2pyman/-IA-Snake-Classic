@@ -1,0 +1,49 @@
+package com.iadigital.snakeclassic
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SnakeRulesTest {
+    @Test fun speedLevelIsClampedToOriginalNineLevelRange() {
+        assertEquals(1, SnakeRules.normalizeLevel(-3))
+        assertEquals(1, SnakeRules.normalizeLevel(1))
+        assertEquals(9, SnakeRules.normalizeLevel(9))
+        assertEquals(9, SnakeRules.normalizeLevel(20))
+    }
+
+    @Test fun directionCannotReverseDirectly() {
+        for (direction in 0..3) {
+            assertTrue(SnakeRules.isReverseDirection(direction, (direction + 2) % 4))
+            assertFalse(SnakeRules.isReverseDirection(direction, direction))
+            assertFalse(SnakeRules.isReverseDirection(direction, (direction + 1) % 4))
+            assertFalse(SnakeRules.isReverseDirection(direction, (direction + 3) % 4))
+        }
+    }
+
+    @Test fun normalFoodAwardsPointsEqualToSpeedLevel() {
+        for (level in 1..9) assertEquals(level, SnakeRules.normalFoodScore(level))
+    }
+
+    @Test fun bonusFoodAwardsThreeTimesNormalFoodScore() {
+        for (level in 1..9) assertEquals(level * 3, SnakeRules.bonusFoodScore(level))
+    }
+
+    @Test fun bonusAppearsAfterEachFiveNormalFoods() {
+        for (count in 1..30) {
+            assertEquals(count % 5 == 0, SnakeRules.shouldSpawnBonus(count))
+        }
+        assertFalse(SnakeRules.shouldSpawnBonus(0))
+    }
+
+    @Test fun higherSpeedLevelsNeverHaveLongerTickIntervals() {
+        var previous = Long.MAX_VALUE
+        for (level in 1..9) {
+            val current = SnakeRules.tickIntervalMs(level)
+            assertTrue(current < previous)
+            assertTrue(current >= 94L)
+            previous = current
+        }
+    }
+}

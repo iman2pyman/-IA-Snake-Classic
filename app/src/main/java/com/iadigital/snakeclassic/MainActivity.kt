@@ -135,7 +135,6 @@ class MainActivity : Activity() {
         actions.addView(button("MENU") { game.pause(); showMenu() })
         page.addView(actions)
         setContentView(page)
-        game.startOrPause()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

@@ -1,6 +1,7 @@
 package com.iadigital.snakeclassic
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
@@ -9,73 +10,105 @@ import android.widget.TextView
 
 class MainActivity : Activity() {
     private lateinit var game: SnakeView
-    private lateinit var score: TextView
+    private lateinit var scoreView: TextView
+    private var selectedLevel = 1
+    private var selectedMaze = 0
+    private var bestScore = 0
+
+    private val shell = 0xFF202820.toInt()
+    private val lcdText = 0xFFB7C7A0.toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = 0xFF202820.toInt()
-        window.navigationBarColor = 0xFF202820.toInt()
+        window.statusBarColor = shell
+        window.navigationBarColor = shell
+        bestScore = getPreferences(MODE_PRIVATE).getInt("best_score", 0)
+        showMenu()
+    }
 
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(18, 18, 18, 18)
-            setBackgroundColor(0xFF202820.toInt())
-        }
-        val brand = TextView(this).apply {
-            text = "IA DIGITAL  •  SNAKE"
-            textSize = 14f
-            setTextColor(0xFFB7C7A0.toInt())
-            gravity = Gravity.CENTER
-        }
-        score = TextView(this).apply {
-            text = "SCORE 0000"
-            textSize = 16f
-            typeface = android.graphics.Typeface.MONOSPACE
-            setTextColor(0xFFB7C7A0.toInt())
-            gravity = Gravity.CENTER
-            setPadding(0, 12, 0, 12)
-        }
-        game = SnakeView(this) { value -> score.text = "SCORE %04d".format(value) }
-        val controls = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(0, 12, 0, 0)
-        }
-        val rowTop = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        val rowBottom = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        fun key(label: String, direction: Int): Button = Button(this).apply {
-            text = label
-            textSize = 18f
-            minWidth = 72
-            setOnClickListener { game.turn(direction) }
-        }
-        rowTop.addView(key("▲", SnakeView.UP))
-        rowBottom.addView(key("◀", SnakeView.LEFT))
-        rowBottom.addView(key("▼", SnakeView.DOWN))
-        rowBottom.addView(key("▶", SnakeView.RIGHT))
-        controls.addView(rowTop)
-        controls.addView(rowBottom)
+    private fun text(value: String, size: Float = 16f): TextView = TextView(this).apply {
+        text = value
+        textSize = size
+        typeface = android.graphics.Typeface.MONOSPACE
+        setTextColor(lcdText)
+        gravity = Gravity.CENTER
+        setPadding(8, 8, 8, 8)
+    }
 
-        val actions = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 0)
-        }
-        actions.addView(Button(this).apply {
-            text = "START / PAUSE"
-            setOnClickListener { game.startOrPause() }
-        })
-        actions.addView(Button(this).apply {
-            text = "RESTART"
-            setOnClickListener { game.reset() }
-        })
+    private fun button(value: String, action: () -> Unit): Button = Button(this).apply {
+        text = value
+        textSize = 14f
+        isAllCaps = false
+        setOnClickListener { action() }
+    }
 
-        page.addView(brand, LinearLayout.LayoutParams(-1, -2))
-        page.addView(score, LinearLayout.LayoutParams(-1, -2))
-        page.addView(game, LinearLayout.LayoutParams(-1, 0, 1f))
-        page.addView(controls, LinearLayout.LayoutParams(-1, -2))
-        page.addView(actions, LinearLayout.LayoutParams(-1, -2))
+    private fun basePage(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(18, 18, 18, 18)
+        setBackgroundColor(shell)
+    }
+
+    private fun showMenu() {
+        val page = basePage()
+        page.addView(text("NOKIA 1100", 18f))
+        page.addView(text("SNAKE II", 24f))
+        page.addView(text("BEST SCORE  %04d".format(bestScore), 14f))
+        page.addView(button("NEW GAME") { startGame() })
+        page.addView(text("LEVEL   $selectedLevel / 9"))
+        val levels = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        levels.addView(button("−") { selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu() })
+        levels.addView(button("+") { selectedLevel = (selectedLevel + 1).coerceAtMost(9); showMenu() })
+        page.addView(levels)
+        page.addView(text("MAZE   ${if (selectedMaze == 0) "NONE" else selectedMaze}"))
+        val mazes = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        mazes.addView(button("−") { selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu() })
+        mazes.addView(button("+") { selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu() })
+        page.addView(mazes)
+        page.addView(button("INSTRUCTIONS") { showInstructions() })
         setContentView(page)
+    }
+
+    private fun showInstructions() {
+        AlertDialog.Builder(this)
+            .setTitle("SNAKE II")
+            .setMessage("Guide the snake to the food. It grows after each meal. Do not hit your tail or maze walls. In the clear field, the snake wraps around the edges. Choose one of 9 speed levels and 5 mazes.")
+            .setPositiveButton("OK", null)
+            .show()
+    }
+
+    private fun startGame() {
+        scoreView = text("SCORE 0000", 14f)
+        game = SnakeView(this) { value ->
+            scoreView.text = "SCORE %04d".format(value)
+            if (value > bestScore) {
+                bestScore = value
+                getPreferences(MODE_PRIVATE).edit().putInt("best_score", bestScore).apply()
+            }
+        }
+        game.setOptions(selectedLevel, selectedMaze)
+        val page = basePage()
+        page.addView(text("SNAKE II", 16f))
+        val stats = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        val modeView = text("L$selectedLevel  M$selectedMaze", 14f)
+        stats.addView(scoreView, LinearLayout.LayoutParams(0, -2, 1f))
+        stats.addView(modeView, LinearLayout.LayoutParams(0, -2, 1f))
+        page.addView(stats)
+        page.addView(game, LinearLayout.LayoutParams(-1, 0, 1f))
+        val up = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        up.addView(button("▲") { game.turn(SnakeView.UP) })
+        val directions = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        directions.addView(button("◀") { game.turn(SnakeView.LEFT) })
+        directions.addView(button("▼") { game.turn(SnakeView.DOWN) })
+        directions.addView(button("▶") { game.turn(SnakeView.RIGHT) })
+        page.addView(up)
+        page.addView(directions)
+        val actions = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        actions.addView(button("PAUSE / CONTINUE") { game.startOrPause() })
+        actions.addView(button("MENU") { game.pause(); showMenu() })
+        page.addView(actions)
+        setContentView(page)
+        game.startOrPause()
     }
 
     override fun onPause() {

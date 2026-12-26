@@ -56,4 +56,32 @@ class SnakeBoardTest {
             }
         }
     }
+    @Test fun movingIntoVacatedTailIsAllowedOnlyWhenNotEatingFood() {
+        val head = SnakeBoard.Cell(5, 5)
+        val body = listOf(head, SnakeBoard.Cell(5, 6), SnakeBoard.Cell(4, 6))
+        val tail = body.last()
+        assertFalse(SnakeBoard.wouldCollide(tail, body, 0, eatsNormalFood = false))
+        assertTrue(SnakeBoard.wouldCollide(tail, body, 0, eatsNormalFood = true))
+    }
+
+    @Test fun movingIntoAnyOtherSnakeSegmentIsCollision() {
+        val head = SnakeBoard.Cell(5, 5)
+        val body = listOf(head, SnakeBoard.Cell(5, 6), SnakeBoard.Cell(4, 6))
+        assertTrue(SnakeBoard.wouldCollide(body[1], body, 0, eatsNormalFood = false))
+    }
+
+    @Test fun movingIntoMazeWallIsCollision() {
+        val body = listOf(SnakeBoard.Cell(1, 1), SnakeBoard.Cell(2, 1))
+        assertTrue(
+            SnakeBoard.wouldCollide(SnakeBoard.Cell(0, 1), body, 1, eatsNormalFood = false)
+        )
+    }
+
+    @Test fun movingIntoFreeCellIsNotCollision() {
+        val body = listOf(SnakeBoard.Cell(5, 5), SnakeBoard.Cell(4, 5))
+        assertFalse(
+            SnakeBoard.wouldCollide(SnakeBoard.Cell(6, 5), body, 1, eatsNormalFood = false)
+        )
+    }
+
 }

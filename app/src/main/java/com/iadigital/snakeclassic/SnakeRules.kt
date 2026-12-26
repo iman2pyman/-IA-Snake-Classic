@@ -50,6 +50,10 @@ internal object SnakeRules {
     fun shouldSpawnBonus(normalFoodsEaten: Int): Boolean =
         normalFoodsEaten > 0 && normalFoodsEaten % FOODS_PER_BONUS == 0
 
+    /**
+     * Nokia-style pacing: level 1 is deliberately slow, then each level
+     * shortens the movement interval by 52 ms.
+     */
     fun tickIntervalMs(level: Int): Long =
-        (310L - normalizeLevel(level) * 24L).coerceAtLeast(94L)
+        (628L - normalizeLevel(level) * 52L).coerceAtLeast(160L)
 }

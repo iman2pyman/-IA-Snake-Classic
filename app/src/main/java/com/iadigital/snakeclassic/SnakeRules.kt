@@ -17,8 +17,11 @@ internal object SnakeRules {
 
     fun normalFoodScore(level: Int): Int = normalizeLevel(level)
 
-    fun bonusFoodScore(level: Int): Int =
-        normalizeLevel(level) * BONUS_SCORE_MULTIPLIER
+    fun bonusScoreMultiplier(missedBonuses: Int): Int =
+        BONUS_SCORE_MULTIPLIER + missedBonuses.coerceAtLeast(0)
+
+    fun bonusFoodScore(level: Int, missedBonuses: Int = 0): Int =
+        normalizeLevel(level) * bonusScoreMultiplier(missedBonuses)
 
     fun shouldSpawnBonus(normalFoodsEaten: Int): Boolean =
         normalFoodsEaten > 0 && normalFoodsEaten % FOODS_PER_BONUS == 0

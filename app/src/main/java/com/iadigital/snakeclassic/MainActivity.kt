@@ -20,6 +20,7 @@ class MainActivity : Activity() {
     private val highScores = mutableListOf<Int>()
     private var soundEnabled = true
     private var inGame = false
+    private var menuSoundEngine: NokiaSoundEngine? = NokiaSoundEngine()
 
     private val bodyDark = 0xFF252D36.toInt()
     private val bodyMid = 0xFF56616B.toInt()
@@ -154,6 +155,9 @@ class MainActivity : Activity() {
         mazes.addView(button("−") { selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu() })
         mazes.addView(button("+") { selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu() })
         face.addView(mazes)
+        face.addView(button("TEST SOUND") {
+            if (soundEnabled) menuSoundEngine?.play(NokiaSoundEngine.Cue.BONUS)
+        })
         face.addView(button("SOUND  ${if (soundEnabled) "ON" else "OFF"}") {
             soundEnabled = !soundEnabled
             getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
@@ -357,7 +361,9 @@ class MainActivity : Activity() {
     }
 
     private fun playKeyClick() {
-        if (::game.isInitialized) game.playUiClick()
+        if (!soundEnabled) return
+        if (inGame && ::game.isInitialized) game.playUiClick()
+        else menuSoundEngine?.play(NokiaSoundEngine.Cue.KEY)
     }
 
     private fun returnToMenu() {
@@ -390,5 +396,11 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         if (::game.isInitialized) game.pause()
+    }
+
+    override fun onDestroy() {
+        menuSoundEngine?.release()
+        menuSoundEngine = null
+        super.onDestroy()
     }
 }

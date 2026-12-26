@@ -19,8 +19,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         const val RIGHT = 1
         const val DOWN = 2
         const val LEFT = 3
-        private const val COLS = 24
-        private const val ROWS = 30
+        private const val COLS = 30
+        private const val ROWS = 20
         private const val BONUS_LIFETIME_MS = 7_000L
     }
 
@@ -110,12 +110,12 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         return when (maze) {
             0 -> false
             1 -> border
-            2 -> border || (c.x in 5..18 && c.y == 10) || (c.x in 5..18 && c.y == 20)
-            3 -> border || (c.x == 7 && c.y in 4..24) || (c.x == 16 && c.y in 4..24)
-            4 -> border || (c.y == 9 && c.x in 3..9) || (c.y == 20 && c.x in 14..20) ||
-                (c.x == 11 && c.y in 4..13) || (c.x == 12 && c.y in 16..25)
-            else -> border || (c.x in 4..19 && c.y == 7) || (c.x in 4..19 && c.y == 22) ||
-                (c.x == 5 && c.y in 8..21) || (c.x == 18 && c.y in 8..21)
+            2 -> border || (c.x in 5..24 && c.y == 6) || (c.x in 5..24 && c.y == 13)
+            3 -> border || (c.x == 9 && c.y in 3..16) || (c.x == 20 && c.y in 3..16)
+            4 -> border || (c.y == 6 && c.x in 3..11) || (c.y == 14 && c.x in 18..26) ||
+                (c.x == 14 && c.y in 2..8) || (c.x == 15 && c.y in 12..17)
+            else -> border || (c.x in 5..24 && c.y == 5) || (c.x in 5..24 && c.y == 14) ||
+                (c.x == 6 && c.y in 6..13) || (c.x == 23 && c.y in 6..13)
         }
     }
 

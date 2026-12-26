@@ -146,7 +146,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         val free = ArrayList<Cell>()
         for (y in 0 until ROWS) for (x in 0 until COLS) {
             val c = Cell(x, y)
-            if (!isWall(c) && c !in snake && c != exclude && c != bonusFood) free.add(c)
+            if (SnakeBoard.isAvailableForSpawn(c, maze, snake, exclude, bonusFood)) free.add(c)
         }
         return free.randomOrNull()
     }

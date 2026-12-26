@@ -144,14 +144,8 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
 
     private fun nextCell(head: Cell): Cell = SnakeBoard.nextCell(head, direction, maze)
 
-    private fun randomFreeCell(exclude: Cell? = null): Cell? {
-        val free = ArrayList<Cell>()
-        for (y in 0 until ROWS) for (x in 0 until COLS) {
-            val c = Cell(x, y)
-            if (SnakeBoard.isAvailableForSpawn(c, maze, snake, exclude, bonusFood)) free.add(c)
-        }
-        return free.randomOrNull()
-    }
+    private fun randomFreeCell(exclude: Cell? = null): Cell? =
+        SnakeBoard.availableSpawnCells(maze, snake, exclude, bonusFood).randomOrNull()
 
     private fun placeFood() {
         val next = randomFreeCell()

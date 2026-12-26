@@ -134,9 +134,7 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     fun reset() {
         handler.removeCallbacks(tick)
         snake.clear()
-        val x = COLS / 2
-        val y = ROWS / 2
-        snake.add(Cell(x, y)); snake.add(Cell(x - 1, y)); snake.add(Cell(x - 2, y))
+        snake.addAll(SnakeBoard.initialSnake())
         direction = RIGHT; queuedDirection = RIGHT
         score = 0; foodsEaten = 0; missedBonuses = 0
         bonusFood = null; bonusExpiresAt = 0L; pausedAtMs = 0L

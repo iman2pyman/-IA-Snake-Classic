@@ -87,6 +87,15 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
         if (newDirection != (direction + 2) % 4) {
             queuedDirection = newDirection
         }
+        // A new game and a resumed game wait for the player's next direction
+        // input, matching the original keypad-driven start/resume behavior.
+        if (!running && !gameOver) {
+            startedOnce = true
+            running = true
+            handler.removeCallbacks(tick)
+            handler.postDelayed(tick, tickInterval())
+            invalidate()
+        }
     }
 
     /** Rotate relative to the snake's current heading: -1 left, +1 right. */
@@ -96,12 +105,21 @@ class SnakeView(context: Context, private val onScore: (Int) -> Unit) : View(con
     }
 
     fun startOrPause() {
-        if (gameOver) reset()
-        running = !running
-        if (running) startedOnce = true
-        handler.removeCallbacks(tick)
-        if (running) handler.postDelayed(tick, tickInterval())
-        invalidate()
+        if (gameOver) {
+            reset()
+            return
+        }
+        if (running) {
+            pause()
+        } else if (!startedOnce) {
+            // The start action may begin a fresh game. Resuming a paused game
+            // is intentionally input-driven; the next direction key restarts it.
+            startedOnce = true
+            running = true
+            handler.removeCallbacks(tick)
+            handler.postDelayed(tick, tickInterval())
+            invalidate()
+        }
     }
 
     fun pause() {

@@ -12,6 +12,7 @@ import android.widget.TextView
 class MainActivity : Activity() {
     private lateinit var game: SnakeView
     private lateinit var scoreView: TextView
+    private var savedGame: SnakeView? = null
     private var selectedLevel = 1
     private var selectedMaze = 0
     private var bestScore = 0
@@ -78,6 +79,7 @@ class MainActivity : Activity() {
         page.addView(text("SNAKE II", 24f))
         page.addView(text("BEST SCORE  %04d".format(bestScore), 14f))
         page.addView(button("NEW GAME") { startGame() })
+        if (savedGame != null) page.addView(button("CONTINUE") { continueGame() })
         page.addView(button("HIGH SCORES") { showHighScores() })
         page.addView(text("LEVEL   $selectedLevel / 9"))
         val levels = LinearLayout(this).apply { gravity = Gravity.CENTER }
@@ -119,6 +121,7 @@ class MainActivity : Activity() {
             .putInt("best_score", highScores.firstOrNull() ?: bestScore)
             .apply()
         bestScore = maxOf(bestScore, value)
+        savedGame = null
     }
 
     private fun showInstructions() {
@@ -130,10 +133,9 @@ class MainActivity : Activity() {
     }
 
     private fun startGame() {
-        inGame = true
         scoreView = text("SCORE 0000", 14f)
         game = SnakeView(this, onScore = { value ->
-            scoreView.text = "SCORE %04d".format(value)
+            if (::scoreView.isInitialized) scoreView.text = "SCORE %04d".format(value)
             if (value > bestScore) {
                 bestScore = value
                 getPreferences(MODE_PRIVATE).edit().putInt("best_score", bestScore).apply()
@@ -141,10 +143,24 @@ class MainActivity : Activity() {
         }, onGameOver = { value -> recordHighScore(value) })
         game.setOptions(selectedLevel, selectedMaze)
         game.setSoundEnabled(soundEnabled)
+        savedGame = null
+        showGameScreen()
+    }
+
+    private fun continueGame() {
+        val previous = savedGame ?: return
+        game = previous
+        game.setSoundEnabled(soundEnabled)
+        showGameScreen()
+    }
+
+    private fun showGameScreen() {
+        inGame = true
+        scoreView = text("SCORE %04d".format(game.currentScore()), 14f)
         val page = basePage()
         page.addView(text("NOKIA 1100  •  SNAKE II", 14f))
         val stats = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        val modeView = text("L$selectedLevel  M$selectedMaze", 14f)
+        val modeView = text("L${game.currentLevel()}  M${game.currentMaze()}", 14f)
         stats.addView(scoreView, LinearLayout.LayoutParams(0, -2, 1f))
         stats.addView(modeView, LinearLayout.LayoutParams(0, -2, 1f))
         page.addView(stats)
@@ -159,10 +175,18 @@ class MainActivity : Activity() {
         page.addView(directions)
         val actions = LinearLayout(this).apply { gravity = Gravity.CENTER }
         actions.addView(button("PAUSE") { game.startOrPause() })
-        actions.addView(button("MENU") { game.pause(); showMenu() })
+        actions.addView(button("MENU") { returnToMenu() })
         page.addView(actions)
         setContentView(page)
     }
+
+    private fun returnToMenu() {
+        game.pause()
+        if (!gameOverNow()) savedGame = game
+        showMenu()
+    }
+
+    private fun gameOverNow(): Boolean = game.isGameOver()
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN && inGame && ::game.isInitialized) {
@@ -183,8 +207,7 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Android API 33; retained for classic back navigation")
     override fun onBackPressed() {
         if (inGame) {
-            if (::game.isInitialized) game.pause()
-            showMenu()
+            returnToMenu()
         } else {
             super.onBackPressed()
         }

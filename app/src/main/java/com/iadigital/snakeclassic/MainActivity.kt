@@ -329,8 +329,8 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(5, 3, 5, 0)
         }
-        addNaviCluster(phone)
-        addKeyRow(keypad, listOf("1", "2", "3")) { key -> Unit }
+        addNaviCluster(face)
+        addKeyRow(keypad, listOf("1", "2", "3")) { key -> if (key == "2") game.turn(SnakeView.UP) }
         addKeyRow(keypad, listOf("4", "5", "6")) { key ->
             when (key) {
                 "4" -> game.turn(SnakeView.LEFT)
@@ -338,7 +338,7 @@ class MainActivity : Activity() {
                 "6" -> game.turn(SnakeView.RIGHT)
             }
         }
-        addKeyRow(keypad, listOf("7", "8", "9")) { key -> Unit }
+        addKeyRow(keypad, listOf("7", "8", "9")) { key -> if (key == "8") game.turn(SnakeView.DOWN) }
         addKeyRow(keypad, listOf("*", "0", "#")) { key ->
             when (key) {
                 "*" -> game.turnRelative(-1)

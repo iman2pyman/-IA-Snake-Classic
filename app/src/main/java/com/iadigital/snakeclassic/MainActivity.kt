@@ -21,6 +21,7 @@ class MainActivity : Activity() {
     private val highScores = mutableListOf<Int>()
     private var soundEnabled = true
     private var inGame = false
+    private var lastBackPressedAt = 0L
     private var menuSoundEngine: NokiaSoundEngine? = NokiaSoundEngine()
 
     private val lcdText = 0xFFE6EBDD.toInt()
@@ -116,7 +117,7 @@ class MainActivity : Activity() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+            setPadding(dp(3), dp(4), dp(3), dp(4))
             setBackgroundColor(0xFF080B0E.toInt())
         }
         page.addView(handset, LinearLayout.LayoutParams(-1, -2))
@@ -261,7 +262,7 @@ class MainActivity : Activity() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+            setPadding(dp(3), dp(4), dp(3), dp(4))
             setBackgroundColor(0xFF080B0E.toInt())
         }
         page.addView(handset, LinearLayout.LayoutParams(-1, -2))
@@ -306,7 +307,18 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API 33; retained for classic back navigation")
     override fun onBackPressed() {
-        if (inGame) returnToMenu() else super.onBackPressed()
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastBackPressedAt <= 2_000L) {
+            finish()
+            return
+        }
+        lastBackPressedAt = now
+        android.widget.Toast.makeText(
+            this,
+            "برای خروج، دوباره دکمه بازگشت را بزنید",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+        if (inGame) returnToMenu()
     }
 
     override fun onPause() {

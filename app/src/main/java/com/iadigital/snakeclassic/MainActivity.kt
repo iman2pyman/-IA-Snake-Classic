@@ -16,6 +16,7 @@ class MainActivity : Activity() {
     private var savedGame: SnakeView? = null
     private var selectedLevel = 1
     private var selectedMaze = 0
+    private var selectedMenuIndex = 0
     private var bestScore = 0
     private val highScores = mutableListOf<Int>()
     private var soundEnabled = true
@@ -70,85 +71,40 @@ class MainActivity : Activity() {
             typeface = android.graphics.Typeface.create("monospace",
                 if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
             setTextColor(0xFF263B2A.toInt())
-            gravity = Gravity.CENTER
-            setPadding(2, 0, 2, 0)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), 0, dp(2), 0)
             includeFontPadding = false
         }
 
-    private fun lcdAction(value: String, action: () -> Unit): TextView =
-        lcdLabel(value, 8f, true).apply {
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { playKeyClick(); action() }
-        }
-
-    private fun floatingMenuButton(value: String, action: () -> Unit): TextView =
-        TextView(this).apply {
-            text = value
-            textSize = 10f
-            typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
-            setTextColor(0xFFE7F2DF.toInt())
-            gravity = Gravity.CENTER
-            setPadding(dp(3), dp(1), dp(3), dp(1))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xE52B3932.toInt())
-                setStroke(dp(1), 0xFF91B7A0.toInt())
-                cornerRadius = dp(7).toFloat()
-            }
-            elevation = dp(4).toFloat()
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { playKeyClick(); action() }
-        }
+    private fun menuRows(): List<String> = listOf(
+        "MAZE       %d / 5".format(selectedMaze),
+        "SPEED      %d / 9".format(selectedLevel),
+        "START GAME",
+        if (soundEnabled) "SOUND       ON" else "SOUND      OFF",
+        "HIGH SCORES",
+        "HELP"
+    )
 
     private fun showMenu() {
         inGame = false
         val handset = NokiaHandsetLayout(this)
-
-        // Keep only the game identity and record on the LCD.
         val lcdMenu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(2), 0, dp(2), 0)
+            setPadding(dp(3), dp(1), dp(3), dp(1))
         }
-        lcdMenu.addView(lcdLabel("SNAKE II", 11f, true),
+        lcdMenu.addView(lcdLabel("SNAKE II   BEST %04d".format(bestScore), 8f, true),
             LinearLayout.LayoutParams(-1, 0, 1f))
-        lcdMenu.addView(lcdLabel("BEST  %04d".format(bestScore), 8f, true),
-            LinearLayout.LayoutParams(-1, 0, 1f))
+        menuRows().forEachIndexed { index, label ->
+            val selected = index == selectedMenuIndex
+            val row = lcdLabel((if (selected) ">" else " ") + label,
+                if (selected) 8.2f else 7.6f, selected)
+            if (selected) row.setBackgroundColor(0xFF8FA77A.toInt())
+            lcdMenu.addView(row, LinearLayout.LayoutParams(-1, 0, 1f))
+        }
         handset.addOverlay(lcdMenu, 0.242f, 0.232f, 0.516f, 0.196f)
 
-        // Floating controls sit on the navigation/keypad area, not on the LCD.
-        handset.addOverlay(floatingMenuButton("MAZE  −") {
-            selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu()
-        }, 0.265f, 0.478f, 0.19f, 0.045f)
-        handset.addOverlay(floatingMenuButton("MAZE  %d/5".format(selectedMaze)) {
-            selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu()
-        }, 0.455f, 0.478f, 0.19f, 0.045f)
-        handset.addOverlay(floatingMenuButton("MAZE  +") {
-            selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu()
-        }, 0.645f, 0.478f, 0.09f, 0.045f)
-
-        handset.addOverlay(floatingMenuButton("SPEED  −") {
-            selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu()
-        }, 0.265f, 0.531f, 0.19f, 0.045f)
-        handset.addOverlay(floatingMenuButton("LEVEL %d/9".format(selectedLevel)) {
-            selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1; showMenu()
-        }, 0.455f, 0.531f, 0.19f, 0.045f)
-        handset.addOverlay(floatingMenuButton("SPEED  +") {
-            selectedLevel = (selectedLevel + 1).coerceAtMost(9); showMenu()
-        }, 0.645f, 0.531f, 0.09f, 0.045f)
-
-        handset.addOverlay(floatingMenuButton("▶  START GAME") { startGame() },
-            0.34f, 0.585f, 0.32f, 0.052f)
-        handset.addOverlay(floatingMenuButton(if (soundEnabled) "SOUND ON" else "SOUND OFF") {
-            soundEnabled = !soundEnabled
-            getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
-            showMenu()
-        }, 0.265f, 0.646f, 0.22f, 0.045f)
-        handset.addOverlay(floatingMenuButton("RECORDS") { showHighScores() },
-            0.515f, 0.646f, 0.22f, 0.045f)
-
-        // Both screens use the exact same parent, padding and handset width.
+        // Keep the original keypad visible and unobstructed.
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -161,6 +117,47 @@ class MainActivity : Activity() {
             setBackgroundColor(0xFF080B0E.toInt())
             addView(page)
         })
+    }
+
+    private fun activateMenuSelection() {
+        when (selectedMenuIndex) {
+            0 -> selectedMaze = (selectedMaze + 1) % 6
+            1 -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
+            2 -> startGame()
+            3 -> {
+                soundEnabled = !soundEnabled
+                getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
+            }
+            4 -> showHighScores()
+            5 -> showInstructions()
+        }
+        if (!inGame) showMenu()
+    }
+
+    private fun handleMenuKey(keyCode: Int): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_2 -> selectedMenuIndex = (selectedMenuIndex - 1 + 6) % 6
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_8 -> selectedMenuIndex = (selectedMenuIndex + 1) % 6
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_4 -> when (selectedMenuIndex) {
+                0 -> selectedMaze = (selectedMaze - 1).coerceAtLeast(0)
+                1 -> selectedLevel = (selectedLevel - 1).coerceAtLeast(1)
+            }
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_6 -> when (selectedMenuIndex) {
+                0 -> selectedMaze = (selectedMaze + 1).coerceAtMost(5)
+                1 -> selectedLevel = (selectedLevel + 1).coerceAtMost(9)
+            }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_5,
+            KeyEvent.KEYCODE_SPACE -> {
+                playKeyClick()
+                activateMenuSelection()
+                return true
+            }
+            KeyEvent.KEYCODE_C, KeyEvent.KEYCODE_BACK -> selectedMenuIndex = 0
+            else -> return false
+        }
+        showMenu()
+        if (soundEnabled) playKeyClick()
+        return true
     }
 
     private fun showHighScores() {
@@ -266,6 +263,9 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && !inGame) {
+            if (handleMenuKey(event.keyCode)) return true
+        }
         if (event.action == KeyEvent.ACTION_DOWN && inGame && ::game.isInitialized) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_2 -> { game.turn(SnakeView.UP); return true }

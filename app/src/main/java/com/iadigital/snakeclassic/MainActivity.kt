@@ -77,14 +77,15 @@ class MainActivity : Activity() {
             includeFontPadding = false
         }
 
-    private fun menuRows(): List<String> = listOf(
-        "MAZE       %d / 5".format(selectedMaze),
-        "SPEED      %d / 9".format(selectedLevel),
-        "START GAME",
-        if (soundEnabled) "SOUND       ON" else "SOUND      OFF",
-        "HIGH SCORES",
-        "HELP"
-    )
+    private fun menuRows(): List<String> = buildList {
+        add("MAZE       %d / 5".format(selectedMaze))
+        add("SPEED      %d / 9".format(selectedLevel))
+        add("START GAME")
+        if (savedGame != null) add("CONTINUE")
+        add(if (soundEnabled) "SOUND       ON" else "SOUND      OFF")
+        add("HIGH SCORES")
+        add("HELP")
+    }
 
     private fun showMenu() {
         inGame = false
@@ -129,22 +130,25 @@ class MainActivity : Activity() {
     }
 
     private fun activateMenuSelection() {
+        val continueIndex = if (savedGame != null) 3 else -1
+        val soundIndex = if (savedGame != null) 4 else 3
         when (selectedMenuIndex) {
             0 -> selectedMaze = (selectedMaze + 1) % 6
             1 -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
             2 -> startGame()
-            3 -> {
+            continueIndex -> if (continueIndex >= 0) continueGame()
+            soundIndex -> {
                 soundEnabled = !soundEnabled
                 getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
             }
-            4 -> showHighScores()
-            5 -> showInstructions()
+            soundIndex + 1 -> showHighScores()
+            soundIndex + 2 -> showInstructions()
         }
         if (!inGame) showMenu()
     }
 
     private fun moveMenuSelection(delta: Int) {
-        selectedMenuIndex = (selectedMenuIndex + delta + 6) % 6
+        selectedMenuIndex = (selectedMenuIndex + delta + menuRows().size) % menuRows().size
         playKeyClick()
         showMenu()
     }
@@ -160,8 +164,10 @@ class MainActivity : Activity() {
 
     private fun handleMenuKey(keyCode: Int): Boolean {
         when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_2 -> selectedMenuIndex = (selectedMenuIndex - 1 + 6) % 6
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_8 -> selectedMenuIndex = (selectedMenuIndex + 1) % 6
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_2 -> selectedMenuIndex =
+                (selectedMenuIndex - 1 + menuRows().size) % menuRows().size
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_8 -> selectedMenuIndex =
+                (selectedMenuIndex + 1) % menuRows().size
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_4 -> when (selectedMenuIndex) {
                 0 -> selectedMaze = (selectedMaze - 1).coerceAtLeast(0)
                 1 -> selectedLevel = (selectedLevel - 1).coerceAtLeast(1)
@@ -230,6 +236,7 @@ class MainActivity : Activity() {
         game = previous
         game.setSoundEnabled(soundEnabled)
         showGameScreen()
+        game.resume()
     }
 
     private fun showGameScreen() {
@@ -266,7 +273,6 @@ class MainActivity : Activity() {
             setBackgroundColor(0xFF080B0E.toInt())
         }
         page.addView(handset, LinearLayout.LayoutParams(-1, -2))
-        page.addView(button("MENU  /  BACK") { returnToMenu() })
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(0xFF080B0E.toInt())
@@ -307,6 +313,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API 33; retained for classic back navigation")
     override fun onBackPressed() {
+        if (inGame) {
+            returnToMenu()
+            lastBackPressedAt = 0L
+            return
+        }
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - lastBackPressedAt <= 2_000L) {
             finish()

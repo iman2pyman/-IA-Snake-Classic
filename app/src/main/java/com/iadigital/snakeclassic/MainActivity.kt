@@ -249,7 +249,7 @@ class MainActivity : Activity() {
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(0xFF080B0E.toInt())
-            addView(page, ScrollView.LayoutParams(-1, -2))
+            addView(page)
         })
     }
 

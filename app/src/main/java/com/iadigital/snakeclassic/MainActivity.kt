@@ -128,7 +128,7 @@ class MainActivity : Activity() {
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(0xFF080B0E.toInt())
-            addView(handset, ScrollView.LayoutParams(-1, -2))
+            addView(handset, android.widget.FrameLayout.LayoutParams(-1, -2))
         })
     }
 

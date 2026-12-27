@@ -46,6 +46,8 @@ class SnakeView(
     private var startedOnce = false
     private var gameOver = false
     private var cellSize = 1f
+    private var cellWidth = 1f
+    private var cellHeight = 1f
     private var originX = 0f
     private var originY = 0f
     private var lastTouchX = 0f
@@ -238,14 +240,17 @@ class SnakeView(
         // The handset artwork already supplies the physical LCD bezel.
         // Paint only the green display glass so the live board fits edge-to-edge.
         canvas.drawColor(paper)
-        cellSize = minOf((w - 4f) / COLS, (h - 4f) / ROWS)
-        originX = (w - cellSize * COLS) / 2f
-        originY = (h - cellSize * ROWS) / 2f
+        // Fill the LCD glass exactly; square-cell fitting left unused side strips.
+        cellWidth = w / COLS
+        cellHeight = h / ROWS
+        cellSize = minOf(cellWidth, cellHeight)
+        originX = 0f
+        originY = 0f
 
         // LCD dot matrix, without modern visible square grid lines.
         pixel.color = shade
         for (y in 0 until ROWS) for (x in 0 until COLS) {
-            canvas.drawCircle(originX + (x + .5f) * cellSize, originY + (y + .5f) * cellSize,
+            canvas.drawCircle(originX + (x + .5f) * cellWidth, originY + (y + .5f) * cellHeight,
                 maxOf(.55f, cellSize * .045f), pixel)
         }
         for (y in 0 until ROWS) for (x in 0 until COLS) {
@@ -278,7 +283,7 @@ class SnakeView(
             pixel.textSize = cellSize * .8f
             val countdownNow = if (!running && pausedAtMs > 0L) pausedAtMs else SystemClock.uptimeMillis()
             val seconds = SnakeRules.bonusSecondsRemaining(countdownNow, bonusExpiresAt)
-            canvas.drawText("B:$seconds", originX + COLS * cellSize, originY - cellSize * .3f, pixel)
+            canvas.drawText("B:$seconds", originX + COLS * cellWidth, originY - cellSize * .3f, pixel)
         }
     }
 
@@ -289,8 +294,8 @@ class SnakeView(
         val path = android.graphics.Path()
         var previous: Cell? = null
         snake.forEach { cell ->
-            val cx = originX + (cell.x + .5f) * cellSize
-            val cy = originY + (cell.y + .5f) * cellSize
+            val cx = originX + (cell.x + .5f) * cellWidth
+            val cy = originY + (cell.y + .5f) * cellHeight
             val prior = previous
             // A wrapped edge is a discontinuity on the LCD. Start a new
             // visible segment rather than drawing a ribbon across the board.
@@ -308,20 +313,20 @@ class SnakeView(
 
     private fun drawCell(canvas: Canvas, c: Cell, inset: Float) {
         pixel.color = ink; pixel.style = Paint.Style.FILL
-        val l = originX + c.x * cellSize + cellSize * inset
-        val t = originY + c.y * cellSize + cellSize * inset
-        canvas.drawRect(l, t, originX + (c.x + 1) * cellSize - cellSize * inset,
-            originY + (c.y + 1) * cellSize - cellSize * inset, pixel)
+        val l = originX + c.x * cellWidth + cellWidth * inset
+        val t = originY + c.y * cellHeight + cellHeight * inset
+        canvas.drawRect(l, t, originX + (c.x + 1) * cellWidth - cellWidth * inset,
+            originY + (c.y + 1) * cellHeight - cellHeight * inset, pixel)
     }
 
     private fun drawBonus(canvas: Canvas, c: Cell) {
         pixel.color = ink; pixel.style = Paint.Style.STROKE
-        pixel.strokeWidth = maxOf(1f, cellSize * .12f)
-        val cx = originX + (c.x + .5f) * cellSize
-        val cy = originY + (c.y + .5f) * cellSize
-        canvas.drawCircle(cx, cy, cellSize * .34f, pixel)
+        pixel.strokeWidth = maxOf(1f, minOf(cellWidth, cellHeight) * .12f)
+        val cx = originX + (c.x + .5f) * cellWidth
+        val cy = originY + (c.y + .5f) * cellHeight
+        canvas.drawCircle(cx, cy, minOf(cellWidth, cellHeight) * .34f, pixel)
         pixel.style = Paint.Style.FILL
-        canvas.drawCircle(cx, cy, cellSize * .12f, pixel)
+        canvas.drawCircle(cx, cy, minOf(cellWidth, cellHeight) * .12f, pixel)
     }
 
     override fun onAttachedToWindow() {

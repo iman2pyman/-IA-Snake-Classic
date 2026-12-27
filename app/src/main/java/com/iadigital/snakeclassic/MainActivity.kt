@@ -172,9 +172,9 @@ class MainActivity : Activity() {
         handset.addDirectionTarget("4", 0.235f, 0.725f, 0.13f, 0.065f) { game.turn(SnakeView.LEFT); playKeyClick() }
         handset.addDirectionTarget("5", 0.435f, 0.725f, 0.13f, 0.065f) { game.startOrPause(); playKeyClick() }
         handset.addDirectionTarget("6", 0.635f, 0.725f, 0.13f, 0.065f) { game.turn(SnakeView.RIGHT); playKeyClick() }
-        handset.addDirectionTarget("8", 0.435f, 0.815f, 0.13f, 0.065f) { game.turn(SnakeView.DOWN); playKeyClick() }
-        handset.addDirectionTarget("*", 0.235f, 0.905f, 0.13f, 0.065f) { game.turnRelative(-1); playKeyClick() }
-        handset.addDirectionTarget("#", 0.635f, 0.905f, 0.13f, 0.065f) { game.turnRelative(1); playKeyClick() }
+        handset.addDirectionTarget("8", 0.435f, 0.785f, 0.13f, 0.065f) { game.turn(SnakeView.DOWN); playKeyClick() }
+        handset.addDirectionTarget("*", 0.235f, 0.865f, 0.13f, 0.065f) { game.turnRelative(-1); playKeyClick() }
+        handset.addDirectionTarget("#", 0.635f, 0.865f, 0.13f, 0.065f) { game.turnRelative(1); playKeyClick() }
 
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

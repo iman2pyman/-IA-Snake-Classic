@@ -235,18 +235,12 @@ class SnakeView(
         super.onDraw(canvas)
         val w = width.toFloat()
         val h = height.toFloat()
-        // Keep the playable LCD panel proportional to the original 30x20 grid.
-        // The unused space is now a dark Nokia-style bezel, not fake LCD area.
-        canvas.drawColor(0xFF171D17.toInt())
-        cellSize = minOf((w - 30f) / COLS, (h - 30f) / ROWS)
+        // The handset artwork already supplies the physical LCD bezel.
+        // Paint only the green display glass so the live board fits edge-to-edge.
+        canvas.drawColor(paper)
+        cellSize = minOf((w - 4f) / COLS, (h - 4f) / ROWS)
         originX = (w - cellSize * COLS) / 2f
         originY = (h - cellSize * ROWS) / 2f
-        lcd.color = paper
-        canvas.drawRoundRect(
-            RectF(originX - 3f, originY - 3f,
-                originX + cellSize * COLS + 3f, originY + cellSize * ROWS + 3f),
-            3f, 3f, lcd
-        )
 
         // LCD dot matrix, without modern visible square grid lines.
         pixel.color = shade

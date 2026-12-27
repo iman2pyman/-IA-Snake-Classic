@@ -63,41 +63,72 @@ class MainActivity : Activity() {
         setOnClickListener { playKeyClick(); action() }
     }
 
+    private fun lcdLabel(value: String, size: Float = 8.5f, bold: Boolean = false): TextView =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            typeface = android.graphics.Typeface.create("monospace",
+                if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            setTextColor(0xFF263B2A.toInt())
+            gravity = Gravity.CENTER
+            setPadding(2, 0, 2, 0)
+            includeFontPadding = false
+        }
+
+    private fun lcdAction(value: String, action: () -> Unit): TextView =
+        lcdLabel(value, 8f, true).apply {
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { playKeyClick(); action() }
+        }
+
     private fun showMenu() {
         inGame = false
-        val page = LinearLayout(this).apply {
+        val handset = NokiaHandsetLayout(this)
+        val lcdMenu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(14), dp(16), dp(14), dp(18))
-            setBackgroundColor(0xFF151B21.toInt())
+            setPadding(dp(3), dp(1), dp(3), dp(1))
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
-        page.addView(text("IA SNAKE CLASSIC", 23f))
-        page.addView(text("NOKIA 1100 STYLE", 12f))
-        page.addView(button("NEW GAME") { startGame() })
-        if (savedGame != null) page.addView(button("CONTINUE") { continueGame() })
-        page.addView(button("HIGH SCORES") { showHighScores() })
-        page.addView(text("SPEED  $selectedLevel / 9", 14f))
-        val levels = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        levels.addView(button("−") { selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu() })
-        levels.addView(button("+") { selectedLevel = (selectedLevel + 1).coerceAtMost(9); showMenu() })
-        page.addView(levels)
-        page.addView(text("MAZE  ${if (selectedMaze == 0) "NONE (0/5)" else "$selectedMaze / 5"}", 14f))
-        val mazes = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        mazes.addView(button("−") { selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu() })
-        mazes.addView(button("+") { selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu() })
-        page.addView(mazes)
-        page.addView(button("TEST SOUND") {
-            if (soundEnabled) menuSoundEngine?.play(NokiaSoundEngine.Cue.BONUS)
-        })
-        page.addView(button("SOUND  ${if (soundEnabled) "ON" else "OFF"}") {
+        lcdMenu.addView(lcdLabel("SNAKE II", 11f, true), LinearLayout.LayoutParams(-1, 0, 1f))
+        lcdMenu.addView(lcdAction("▶ START GAME") { startGame() }, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val speedRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        speedRow.addView(lcdAction("◀") { selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu() },
+            LinearLayout.LayoutParams(0, -1, 0.7f))
+        speedRow.addView(lcdLabel("SPEED  $selectedLevel/9", 8f, true),
+            LinearLayout.LayoutParams(0, -1, 2.6f))
+        speedRow.addView(lcdAction("▶") { selectedLevel = (selectedLevel + 1).coerceAtMost(9); showMenu() },
+            LinearLayout.LayoutParams(0, -1, 0.7f))
+        lcdMenu.addView(speedRow, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val mazeRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        mazeRow.addView(lcdAction("◀") { selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu() },
+            LinearLayout.LayoutParams(0, -1, 0.7f))
+        mazeRow.addView(lcdLabel("MAZE  ${if (selectedMaze == 0) "0/5" else "$selectedMaze/5"}", 8f, true),
+            LinearLayout.LayoutParams(0, -1, 2.6f))
+        mazeRow.addView(lcdAction("▶") { selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu() },
+            LinearLayout.LayoutParams(0, -1, 0.7f))
+        lcdMenu.addView(mazeRow, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val bottomRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        bottomRow.addView(lcdAction(if (soundEnabled) "SOUND ON" else "SOUND OFF") {
             soundEnabled = !soundEnabled
             getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
             showMenu()
-        })
-        page.addView(button("INSTRUCTIONS") { showInstructions() })
+        }, LinearLayout.LayoutParams(0, -1, 1.25f))
+        bottomRow.addView(lcdAction("RECORDS") { showHighScores() },
+            LinearLayout.LayoutParams(0, -1, 1f))
+        bottomRow.addView(lcdAction("HELP") { showInstructions() },
+            LinearLayout.LayoutParams(0, -1, 0.75f))
+        lcdMenu.addView(bottomRow, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        handset.addOverlay(lcdMenu, 0.242f, 0.232f, 0.516f, 0.196f)
         setContentView(ScrollView(this).apply {
             isFillViewport = true
-            addView(page)
+            setBackgroundColor(0xFF080B0E.toInt())
+            addView(handset, ScrollView.LayoutParams(-1, -2))
         })
     }
 

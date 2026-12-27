@@ -82,53 +82,84 @@ class MainActivity : Activity() {
             setOnClickListener { playKeyClick(); action() }
         }
 
+    private fun floatingMenuButton(value: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            text = value
+            textSize = 10f
+            typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+            setTextColor(0xFFE7F2DF.toInt())
+            gravity = Gravity.CENTER
+            setPadding(dp(3), dp(1), dp(3), dp(1))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xE52B3932.toInt())
+                setStroke(dp(1), 0xFF91B7A0.toInt())
+                cornerRadius = dp(7).toFloat()
+            }
+            elevation = dp(4).toFloat()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { playKeyClick(); action() }
+        }
+
     private fun showMenu() {
         inGame = false
         val handset = NokiaHandsetLayout(this)
+
+        // Keep only the game identity and record on the LCD.
         val lcdMenu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(3), dp(1), dp(3), dp(1))
-            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setPadding(dp(2), 0, dp(2), 0)
         }
-        lcdMenu.addView(lcdLabel("SNAKE II", 11f, true), LinearLayout.LayoutParams(-1, 0, 1f))
-        lcdMenu.addView(lcdAction("▶ START GAME") { startGame() }, LinearLayout.LayoutParams(-1, 0, 1f))
+        lcdMenu.addView(lcdLabel("SNAKE II", 11f, true),
+            LinearLayout.LayoutParams(-1, 0, 1f))
+        lcdMenu.addView(lcdLabel("BEST  %04d".format(bestScore), 8f, true),
+            LinearLayout.LayoutParams(-1, 0, 1f))
+        handset.addOverlay(lcdMenu, 0.242f, 0.232f, 0.516f, 0.196f)
 
-        val speedRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        speedRow.addView(lcdAction("◀") { selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu() },
-            LinearLayout.LayoutParams(0, -1, 0.7f))
-        speedRow.addView(lcdLabel("SPEED  $selectedLevel/9", 8f, true),
-            LinearLayout.LayoutParams(0, -1, 2.6f))
-        speedRow.addView(lcdAction("▶") { selectedLevel = (selectedLevel + 1).coerceAtMost(9); showMenu() },
-            LinearLayout.LayoutParams(0, -1, 0.7f))
-        lcdMenu.addView(speedRow, LinearLayout.LayoutParams(-1, 0, 1f))
+        // Floating controls sit on the navigation/keypad area, not on the LCD.
+        handset.addOverlay(floatingMenuButton("MAZE  −") {
+            selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu()
+        }, 0.265f, 0.478f, 0.19f, 0.045f)
+        handset.addOverlay(floatingMenuButton("MAZE  %d/5".format(selectedMaze)) {
+            selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu()
+        }, 0.455f, 0.478f, 0.19f, 0.045f)
+        handset.addOverlay(floatingMenuButton("MAZE  +") {
+            selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu()
+        }, 0.645f, 0.478f, 0.09f, 0.045f)
 
-        val mazeRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        mazeRow.addView(lcdAction("◀") { selectedMaze = (selectedMaze - 1).coerceAtLeast(0); showMenu() },
-            LinearLayout.LayoutParams(0, -1, 0.7f))
-        mazeRow.addView(lcdLabel("MAZE  ${if (selectedMaze == 0) "0/5" else "$selectedMaze/5"}", 8f, true),
-            LinearLayout.LayoutParams(0, -1, 2.6f))
-        mazeRow.addView(lcdAction("▶") { selectedMaze = (selectedMaze + 1).coerceAtMost(5); showMenu() },
-            LinearLayout.LayoutParams(0, -1, 0.7f))
-        lcdMenu.addView(mazeRow, LinearLayout.LayoutParams(-1, 0, 1f))
+        handset.addOverlay(floatingMenuButton("SPEED  −") {
+            selectedLevel = (selectedLevel - 1).coerceAtLeast(1); showMenu()
+        }, 0.265f, 0.531f, 0.19f, 0.045f)
+        handset.addOverlay(floatingMenuButton("LEVEL %d/9".format(selectedLevel)) {
+            selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1; showMenu()
+        }, 0.455f, 0.531f, 0.19f, 0.045f)
+        handset.addOverlay(floatingMenuButton("SPEED  +") {
+            selectedLevel = (selectedLevel + 1).coerceAtMost(9); showMenu()
+        }, 0.645f, 0.531f, 0.09f, 0.045f)
 
-        val bottomRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        bottomRow.addView(lcdAction(if (soundEnabled) "SOUND ON" else "SOUND OFF") {
+        handset.addOverlay(floatingMenuButton("▶  START GAME") { startGame() },
+            0.34f, 0.585f, 0.32f, 0.052f)
+        handset.addOverlay(floatingMenuButton(if (soundEnabled) "SOUND ON" else "SOUND OFF") {
             soundEnabled = !soundEnabled
             getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
             showMenu()
-        }, LinearLayout.LayoutParams(0, -1, 1.25f))
-        bottomRow.addView(lcdAction("RECORDS") { showHighScores() },
-            LinearLayout.LayoutParams(0, -1, 1f))
-        bottomRow.addView(lcdAction("HELP") { showInstructions() },
-            LinearLayout.LayoutParams(0, -1, 0.75f))
-        lcdMenu.addView(bottomRow, LinearLayout.LayoutParams(-1, 0, 1f))
+        }, 0.265f, 0.646f, 0.22f, 0.045f)
+        handset.addOverlay(floatingMenuButton("RECORDS") { showHighScores() },
+            0.515f, 0.646f, 0.22f, 0.045f)
 
-        handset.addOverlay(lcdMenu, 0.242f, 0.232f, 0.516f, 0.196f)
+        // Both screens use the exact same parent, padding and handset width.
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            setBackgroundColor(0xFF080B0E.toInt())
+        }
+        page.addView(handset, LinearLayout.LayoutParams(-1, -2))
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(0xFF080B0E.toInt())
-            addView(handset, android.widget.FrameLayout.LayoutParams(-1, -2))
+            addView(page, ScrollView.LayoutParams(-1, -2))
         })
     }
 
@@ -217,7 +248,8 @@ class MainActivity : Activity() {
         page.addView(button("MENU  /  BACK") { returnToMenu() })
         setContentView(ScrollView(this).apply {
             isFillViewport = true
-            addView(page)
+            setBackgroundColor(0xFF080B0E.toInt())
+            addView(page, ScrollView.LayoutParams(-1, -2))
         })
     }
 

@@ -287,10 +287,19 @@ class SnakeView(
     private fun drawSnake(canvas: Canvas) {
         if (snake.isEmpty()) return
         val path = android.graphics.Path()
-        snake.forEachIndexed { index, cell ->
+        var previous: Cell? = null
+        snake.forEach { cell ->
             val cx = originX + (cell.x + .5f) * cellSize
             val cy = originY + (cell.y + .5f) * cellSize
-            if (index == 0) path.moveTo(cx, cy) else path.lineTo(cx, cy)
+            val prior = previous
+            // A wrapped edge is a discontinuity on the LCD. Start a new
+            // visible segment rather than drawing a ribbon across the board.
+            if (prior == null || abs(cell.x - prior.x) + abs(cell.y - prior.y) != 1) {
+                path.moveTo(cx, cy)
+            } else {
+                path.lineTo(cx, cy)
+            }
+            previous = cell
         }
         bodyPaint.color = ink
         bodyPaint.strokeWidth = cellSize * .88f

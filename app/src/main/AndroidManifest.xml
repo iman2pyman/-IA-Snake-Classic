@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="IA Snake Classic" android:allowBackup="false" android:supportsRtl="true">
+        android:label="IA Snake Classic" android:icon="@drawable/ia_snake_icon" android:roundIcon="@drawable/ia_snake_icon" android:allowBackup="false" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>

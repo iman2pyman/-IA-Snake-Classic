@@ -155,10 +155,10 @@ class MainActivity : Activity() {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
         val handset = NokiaHandsetLayout(this)
-        handset.addOverlay(scoreView, 0.37f, 0.207f, 0.26f, 0.022f)
-
         // The live game is drawn only inside the empty green LCD glass.
         handset.addOverlay(game, 0.242f, 0.232f, 0.516f, 0.196f)
+        // Keep the score strip above the game canvas.
+        handset.addOverlay(scoreView, 0.37f, 0.207f, 0.26f, 0.022f)
 
         // Transparent touch targets are registered against the artwork itself,
         // so their positions remain aligned when the handset scales.

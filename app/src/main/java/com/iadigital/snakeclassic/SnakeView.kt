@@ -137,6 +137,22 @@ class SnakeView(
 
     }
 
+    /** Resume a saved game without changing its current heading or board. */
+    fun resume() {
+        if (gameOver || running) return
+        val now = SystemClock.uptimeMillis()
+        if (bonusFood != null && pausedAtMs > 0L) {
+            bonusExpiresAt = SnakeRules.resumeBonusExpiry(bonusExpiresAt, pausedAtMs, now)
+        }
+        pausedAtMs = 0L
+        startedOnce = true
+        running = true
+        queuedDirection = direction
+        handler.removeCallbacks(tick)
+        handler.postDelayed(tick, tickInterval())
+        invalidate()
+    }
+
     fun pause() {
         if (running) {
             val now = SystemClock.uptimeMillis()

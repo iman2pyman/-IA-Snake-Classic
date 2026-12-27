@@ -104,6 +104,14 @@ class MainActivity : Activity() {
         }
         handset.addOverlay(lcdMenu, 0.242f, 0.232f, 0.516f, 0.196f)
 
+        // Invisible hit areas follow the printed Nokia navigation keys.
+        handset.addDirectionTarget("UP", 0.465f, 0.488f, 0.07f, 0.035f) { moveMenuSelection(-1) }
+        handset.addDirectionTarget("LEFT", 0.397f, 0.535f, 0.055f, 0.055f) { changeMenuValue(-1) }
+        handset.addDirectionTarget("RIGHT", 0.548f, 0.535f, 0.055f, 0.055f) { changeMenuValue(1) }
+        handset.addDirectionTarget("DOWN", 0.465f, 0.595f, 0.07f, 0.035f) { moveMenuSelection(1) }
+        handset.addDirectionTarget("NAVI", 0.46f, 0.535f, 0.08f, 0.055f) { playKeyClick(); activateMenuSelection() }
+        handset.addDirectionTarget("C", 0.64f, 0.55f, 0.16f, 0.07f) { selectedMenuIndex = 0; showMenu() }
+
         // Keep the original keypad visible and unobstructed.
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -132,6 +140,21 @@ class MainActivity : Activity() {
             5 -> showInstructions()
         }
         if (!inGame) showMenu()
+    }
+
+    private fun moveMenuSelection(delta: Int) {
+        selectedMenuIndex = (selectedMenuIndex + delta + 6) % 6
+        playKeyClick()
+        showMenu()
+    }
+
+    private fun changeMenuValue(delta: Int) {
+        when (selectedMenuIndex) {
+            0 -> selectedMaze = (selectedMaze + delta).coerceIn(0, 5)
+            1 -> selectedLevel = (selectedLevel + delta).coerceIn(1, 9)
+        }
+        playKeyClick()
+        showMenu()
     }
 
     private fun handleMenuKey(keyCode: Int): Boolean {

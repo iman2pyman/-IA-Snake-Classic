@@ -1,4 +1,4 @@
-name: Android Verification and Test APK
+name: Android Verification Only
 
 on:
   push:
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify-and-build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -31,12 +31,3 @@ jobs:
           gradle-version: "8.9"
       - name: Verify Kotlin compilation and JVM rules tests
         run: gradle --no-daemon :app:compileDebugKotlin :app:testDebugUnitTest
-      - name: Build debug APK for user testing
-        run: gradle --no-daemon :app:assembleDebug
-      - name: Upload test APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: IA-Snake-Classic-test-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 7

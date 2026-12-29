@@ -313,23 +313,18 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API 33; retained for classic back navigation")
     override fun onBackPressed() {
-        if (inGame) {
-            returnToMenu()
-            lastBackPressedAt = 0L
-            return
-        }
         val now = android.os.SystemClock.elapsedRealtime()
-        if (now - lastBackPressedAt <= 2_000L) {
+        if (lastBackPressedAt != 0L && now - lastBackPressedAt <= 2_000L) {
             finish()
             return
         }
+
         lastBackPressedAt = now
         android.widget.Toast.makeText(
             this,
             "برای خروج، دوباره دکمه بازگشت را بزنید",
             android.widget.Toast.LENGTH_SHORT
         ).show()
-        if (inGame) returnToMenu()
     }
 
     override fun onPause() {

@@ -156,16 +156,7 @@ class MainActivity : Activity() {
         when (menuRows()[selectedMenuIndex].substringBefore(' ')) {
             "MAZE" -> selectedMaze = (selectedMaze + 1) % 6
             "SPEED" -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
-            "PHONE" -> {
-                when {
-                    !largeHandset && !fullScreenMode -> { largeHandset = true; fullScreenMode = false }
-                    largeHandset -> { largeHandset = false; fullScreenMode = true }
-                    else -> { largeHandset = false; fullScreenMode = false }
-                }
-                getPreferences(MODE_PRIVATE).edit()
-                    .putBoolean("large_handset", largeHandset)
-                    .putBoolean("full_screen_mode", fullScreenMode).apply()
-            }
+            "PHONE" -> changePhoneSize(1)
             "START" -> startGame()
             "CONTINUE" -> continueGame()
             "SOUND" -> {
@@ -184,10 +175,25 @@ class MainActivity : Activity() {
         showMenu()
     }
 
+    private fun changePhoneSize(delta: Int) {
+        val current = when {
+            fullScreenMode -> 2
+            largeHandset -> 1
+            else -> 0
+        }
+        val next = (current + delta + 3) % 3
+        largeHandset = next == 1
+        fullScreenMode = next == 2
+        getPreferences(MODE_PRIVATE).edit()
+            .putBoolean("large_handset", largeHandset)
+            .putBoolean("full_screen_mode", fullScreenMode).apply()
+    }
+
     private fun changeMenuValue(delta: Int) {
         when (selectedMenuIndex) {
             0 -> selectedMaze = (selectedMaze + delta).coerceIn(0, 5)
             1 -> selectedLevel = (selectedLevel + delta).coerceIn(1, 9)
+            2 -> changePhoneSize(delta)
         }
         playKeyClick()
         showMenu()
@@ -202,10 +208,12 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_4 -> when (selectedMenuIndex) {
                 0 -> selectedMaze = (selectedMaze - 1).coerceAtLeast(0)
                 1 -> selectedLevel = (selectedLevel - 1).coerceAtLeast(1)
+                2 -> changePhoneSize(-1)
             }
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_6 -> when (selectedMenuIndex) {
                 0 -> selectedMaze = (selectedMaze + 1).coerceAtMost(5)
                 1 -> selectedLevel = (selectedLevel + 1).coerceAtMost(9)
+                2 -> changePhoneSize(1)
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_5,
             KeyEvent.KEYCODE_SPACE -> {

@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -20,6 +21,7 @@ class MainActivity : Activity() {
     private var bestScore = 0
     private val highScores = mutableListOf<Int>()
     private var soundEnabled = true
+    private var largeHandset = false
     private var inGame = false
     private var lastBackPressedAt = 0L
     private var menuSoundEngine: NokiaSoundEngine? = NokiaSoundEngine()
@@ -35,6 +37,7 @@ class MainActivity : Activity() {
         highScores.addAll(getPreferences(MODE_PRIVATE).getString("high_scores", "")
             .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.sortedDescending().take(5))
         soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
+        largeHandset = getPreferences(MODE_PRIVATE).getBoolean("large_handset", false)
         // Android 13+ routes system Back through OnBackInvokedDispatcher.
         // Register explicitly so the same two-stage behavior works with
         // gesture navigation as well as the legacy three-button navigation.
@@ -90,6 +93,7 @@ class MainActivity : Activity() {
     private fun menuRows(): List<String> = buildList {
         add("MAZE       %d / 5".format(selectedMaze))
         add("SPEED      %d / 9".format(selectedLevel))
+        add(if (largeHandset) "PHONE SIZE  LARGE" else "PHONE SIZE  NORMAL")
         add("START GAME")
         if (savedGame != null) add("CONTINUE")
         add(if (soundEnabled) "SOUND       ON" else "SOUND      OFF")
@@ -131,28 +135,38 @@ class MainActivity : Activity() {
             setPadding(dp(3), dp(4), dp(3), dp(4))
             setBackgroundColor(0xFF080B0E.toInt())
         }
-        page.addView(handset, LinearLayout.LayoutParams(-1, -2))
-        setContentView(ScrollView(this).apply {
-            isFillViewport = true
+        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.18f else 1f).toInt()
+        page.addView(handset, LinearLayout.LayoutParams(handsetWidth, -2))
+        val horizontal = HorizontalScrollView(this).apply {
+            isFillViewport = false
+            isHorizontalScrollBarEnabled = false
             setBackgroundColor(0xFF080B0E.toInt())
             addView(page)
+        }
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            isVerticalScrollBarEnabled = false
+            setBackgroundColor(0xFF080B0E.toInt())
+            addView(horizontal)
         })
     }
 
     private fun activateMenuSelection() {
-        val continueIndex = if (savedGame != null) 3 else -1
-        val soundIndex = if (savedGame != null) 4 else 3
-        when (selectedMenuIndex) {
-            0 -> selectedMaze = (selectedMaze + 1) % 6
-            1 -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
-            2 -> startGame()
-            continueIndex -> if (continueIndex >= 0) continueGame()
-            soundIndex -> {
+        when (menuRows()[selectedMenuIndex].substringBefore(' ')) {
+            "MAZE" -> selectedMaze = (selectedMaze + 1) % 6
+            "SPEED" -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
+            "PHONE" -> {
+                largeHandset = !largeHandset
+                getPreferences(MODE_PRIVATE).edit().putBoolean("large_handset", largeHandset).apply()
+            }
+            "START" -> startGame()
+            "CONTINUE" -> continueGame()
+            "SOUND" -> {
                 soundEnabled = !soundEnabled
                 getPreferences(MODE_PRIVATE).edit().putBoolean("sound_enabled", soundEnabled).apply()
             }
-            soundIndex + 1 -> showHighScores()
-            soundIndex + 2 -> showInstructions()
+            "HIGH" -> showHighScores()
+            "HELP" -> showInstructions()
         }
         if (!inGame) showMenu()
     }
@@ -282,11 +296,19 @@ class MainActivity : Activity() {
             setPadding(dp(3), dp(4), dp(3), dp(4))
             setBackgroundColor(0xFF080B0E.toInt())
         }
-        page.addView(handset, LinearLayout.LayoutParams(-1, -2))
-        setContentView(ScrollView(this).apply {
-            isFillViewport = true
+        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.18f else 1f).toInt()
+        page.addView(handset, LinearLayout.LayoutParams(handsetWidth, -2))
+        val horizontal = HorizontalScrollView(this).apply {
+            isFillViewport = false
+            isHorizontalScrollBarEnabled = false
             setBackgroundColor(0xFF080B0E.toInt())
             addView(page)
+        }
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            isVerticalScrollBarEnabled = false
+            setBackgroundColor(0xFF080B0E.toInt())
+            addView(horizontal)
         })
     }
 

@@ -129,7 +129,7 @@ class MainActivity : Activity() {
         handset.addDirectionTarget("C", 0.64f, 0.55f, 0.16f, 0.07f) { selectedMenuIndex = 0; showMenu() }
 
         // Keep the original keypad visible and unobstructed.
-        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.22f else 1f).toInt()
+        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.20f else 1f).toInt()
         val handsetHeight = (handsetWidth * 1.5f).toInt()
         val centeredStage = FrameLayout(this).apply {
             setBackgroundColor(0xFF080B0E.toInt())
@@ -285,7 +285,7 @@ class MainActivity : Activity() {
         handset.addDirectionTarget("*", 0.235f, 0.865f, 0.13f, 0.065f) { game.turnRelative(-1); playKeyClick() }
         handset.addDirectionTarget("#", 0.635f, 0.865f, 0.13f, 0.065f) { game.turnRelative(1); playKeyClick() }
 
-        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.22f else 1f).toInt()
+        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.20f else 1f).toInt()
         val handsetHeight = (handsetWidth * 1.5f).toInt()
         val centeredStage = FrameLayout(this).apply {
             setBackgroundColor(0xFF080B0E.toInt())

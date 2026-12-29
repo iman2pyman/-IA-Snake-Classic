@@ -355,7 +355,7 @@ class MainActivity : Activity() {
             }
             elevation = dp(4).toFloat()
         }
-        val root = FrameLayout(this).apply { setBackgroundColor(0xFFB5C98F.toInt()); clipChildren = true; clipToPadding = true }
+        val root = FrameLayout(this).apply { setBackgroundColor(SnakeView.LCD_PAPER); clipChildren = true; clipToPadding = true }
         root.addView(game, FrameLayout.LayoutParams(-1, -1))
         root.addView(scoreView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(8) })
         val pauseButton = TextView(this).apply {

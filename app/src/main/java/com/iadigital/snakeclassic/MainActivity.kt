@@ -382,10 +382,10 @@ class MainActivity : Activity() {
         directionKey("▼", SnakeView.DOWN, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
         directionKey("◀", SnakeView.LEFT, Gravity.CENTER_VERTICAL or Gravity.START)
         directionKey("▶", SnakeView.RIGHT, Gravity.CENTER_VERTICAL or Gravity.END)
-        // Attach the full-bleed board first, then request landscape. This avoids
-        // measuring the game against the old portrait window on Android 11 devices.
+        // Request a fixed landscape orientation (not SENSOR_LANDSCAPE): some
+        // phones keep sensor rotation disabled, which otherwise leaves this screen portrait.
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         setContentView(root)
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         root.post {
             hideSystemBars()
             root.requestLayout()

@@ -46,6 +46,7 @@ class SnakeView(
     private var startedOnce = false
     private var gameOver = false
     private var cellSize = 1f
+    private var entityScale = 1f
     private var cellWidth = 1f
     private var cellHeight = 1f
     private var originX = 0f
@@ -65,8 +66,9 @@ class SnakeView(
         strokeJoin = Paint.Join.ROUND
     }
     private val ink = 0xFF263B2A.toInt()
-    private val paper = 0xFFB8C99A.toInt()
-    private val shade = 0xFFA9BB8D.toInt()
+    // Richer Nokia-style green LCD tone.
+    private val paper = 0xFFB5C98F.toInt()
+    private val shade = 0xFFA0B97B.toInt()
 
     private val tick = object : Runnable {
         override fun run() {
@@ -85,6 +87,7 @@ class SnakeView(
         reset()
     }
     fun setSoundEnabled(enabled: Boolean) { soundEnabled = enabled }
+    fun setEntityScale(scale: Float) { entityScale = scale.coerceIn(0.25f, 1f); invalidate() }
     private fun playSound(cue: NokiaSoundEngine.Cue) {
         if (soundEnabled) soundEngine?.play(cue)
     }
@@ -131,10 +134,7 @@ class SnakeView(
             reset()
             return
         }
-        if (running) {
-            pause()
-        }
-
+        if (running) pause() else resume()
     }
 
     /** Resume a saved game without changing its current heading or board. */
@@ -323,26 +323,27 @@ class SnakeView(
             previous = cell
         }
         bodyPaint.color = ink
-        bodyPaint.strokeWidth = cellSize * .88f
+        bodyPaint.strokeWidth = cellSize * .88f * entityScale
         canvas.drawPath(path, bodyPaint)
     }
 
     private fun drawCell(canvas: Canvas, c: Cell, inset: Float) {
         pixel.color = ink; pixel.style = Paint.Style.FILL
-        val l = originX + c.x * cellWidth + cellWidth * inset
-        val t = originY + c.y * cellHeight + cellHeight * inset
-        canvas.drawRect(l, t, originX + (c.x + 1) * cellWidth - cellWidth * inset,
-            originY + (c.y + 1) * cellHeight - cellHeight * inset, pixel)
+        val effectiveInset = .5f - (.5f - inset) * entityScale
+        val l = originX + c.x * cellWidth + cellWidth * effectiveInset
+        val t = originY + c.y * cellHeight + cellHeight * effectiveInset
+        canvas.drawRect(l, t, originX + (c.x + 1) * cellWidth - cellWidth * effectiveInset,
+            originY + (c.y + 1) * cellHeight - cellHeight * effectiveInset, pixel)
     }
 
     private fun drawBonus(canvas: Canvas, c: Cell) {
         pixel.color = ink; pixel.style = Paint.Style.STROKE
-        pixel.strokeWidth = maxOf(1f, minOf(cellWidth, cellHeight) * .12f)
+        pixel.strokeWidth = maxOf(1f, minOf(cellWidth, cellHeight) * .12f * entityScale)
         val cx = originX + (c.x + .5f) * cellWidth
         val cy = originY + (c.y + .5f) * cellHeight
-        canvas.drawCircle(cx, cy, minOf(cellWidth, cellHeight) * .34f, pixel)
+        canvas.drawCircle(cx, cy, minOf(cellWidth, cellHeight) * .34f * entityScale, pixel)
         pixel.style = Paint.Style.FILL
-        canvas.drawCircle(cx, cy, minOf(cellWidth, cellHeight) * .12f, pixel)
+        canvas.drawCircle(cx, cy, minOf(cellWidth, cellHeight) * .12f * entityScale, pixel)
     }
 
     override fun onAttachedToWindow() {

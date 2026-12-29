@@ -303,6 +303,15 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Handle the physical/gesture Back key at the Activity dispatch layer.
+        // This is deliberately consumed here so Android 11 devices do not
+        // depend on the deprecated onBackPressed callback being invoked.
+        if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                handleSystemBack()
+            }
+            return true
+        }
         if (event.action == KeyEvent.ACTION_DOWN && !inGame) {
             if (handleMenuKey(event.keyCode)) return true
         }

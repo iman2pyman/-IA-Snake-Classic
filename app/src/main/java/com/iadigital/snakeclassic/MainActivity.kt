@@ -313,6 +313,14 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API 33; retained for classic back navigation")
     override fun onBackPressed() {
+        // During gameplay, one Back press pauses and returns to the main menu.
+        // The exit confirmation sequence starts only after the menu is visible.
+        if (inGame) {
+            lastBackPressedAt = 0L
+            returnToMenu()
+            return
+        }
+
         val now = android.os.SystemClock.elapsedRealtime()
         if (lastBackPressedAt != 0L && now - lastBackPressedAt <= 2_000L) {
             finish()

@@ -359,7 +359,7 @@ class MainActivity : Activity() {
                 text = symbol
                 textSize = 29f
                 typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
-                gravity = Gravity.CENTER
+                this.gravity = Gravity.CENTER
                 setTextColor(0xFFE3F0D5.toInt())
                 background = android.graphics.drawable.GradientDrawable().apply {
                     shape = android.graphics.drawable.GradientDrawable.OVAL

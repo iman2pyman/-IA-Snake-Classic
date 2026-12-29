@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
-import android.widget.HorizontalScrollView
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -129,25 +129,20 @@ class MainActivity : Activity() {
         handset.addDirectionTarget("C", 0.64f, 0.55f, 0.16f, 0.07f) { selectedMenuIndex = 0; showMenu() }
 
         // Keep the original keypad visible and unobstructed.
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(3), dp(4), dp(3), dp(4))
+        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.22f else 1f).toInt()
+        val handsetHeight = (handsetWidth * 1.5f).toInt()
+        val centeredStage = FrameLayout(this).apply {
             setBackgroundColor(0xFF080B0E.toInt())
-        }
-        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.18f else 1f).toInt()
-        page.addView(handset, LinearLayout.LayoutParams(handsetWidth, -2))
-        val horizontal = HorizontalScrollView(this).apply {
-            isFillViewport = false
-            isHorizontalScrollBarEnabled = false
-            setBackgroundColor(0xFF080B0E.toInt())
-            addView(page)
+            clipChildren = true
+            clipToPadding = true
+            addView(handset, FrameLayout.LayoutParams(handsetWidth, handsetHeight, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         }
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
             setBackgroundColor(0xFF080B0E.toInt())
-            addView(horizontal)
+            addView(centeredStage, ScrollView.LayoutParams(-1, handsetHeight))
         })
     }
 
@@ -290,25 +285,20 @@ class MainActivity : Activity() {
         handset.addDirectionTarget("*", 0.235f, 0.865f, 0.13f, 0.065f) { game.turnRelative(-1); playKeyClick() }
         handset.addDirectionTarget("#", 0.635f, 0.865f, 0.13f, 0.065f) { game.turnRelative(1); playKeyClick() }
 
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(3), dp(4), dp(3), dp(4))
+        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.22f else 1f).toInt()
+        val handsetHeight = (handsetWidth * 1.5f).toInt()
+        val centeredStage = FrameLayout(this).apply {
             setBackgroundColor(0xFF080B0E.toInt())
-        }
-        val handsetWidth = (resources.displayMetrics.widthPixels * if (largeHandset) 1.18f else 1f).toInt()
-        page.addView(handset, LinearLayout.LayoutParams(handsetWidth, -2))
-        val horizontal = HorizontalScrollView(this).apply {
-            isFillViewport = false
-            isHorizontalScrollBarEnabled = false
-            setBackgroundColor(0xFF080B0E.toInt())
-            addView(page)
+            clipChildren = true
+            clipToPadding = true
+            addView(handset, FrameLayout.LayoutParams(handsetWidth, handsetHeight, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         }
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
             setBackgroundColor(0xFF080B0E.toInt())
-            addView(horizontal)
+            addView(centeredStage, ScrollView.LayoutParams(-1, handsetHeight))
         })
     }
 

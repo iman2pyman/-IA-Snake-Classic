@@ -251,6 +251,11 @@ class MainActivity : Activity() {
 
     private fun continueGame() {
         val previous = savedGame ?: return
+        // The saved SnakeView is still a child of the previous handset layout
+        // even after that layout is no longer the Activity content view.
+        // Detach it explicitly before adding it to the newly-created handset;
+        // otherwise Android throws IllegalStateException (child already has a parent).
+        (previous.parent as? android.view.ViewGroup)?.removeView(previous)
         game = previous
         game.setSoundEnabled(soundEnabled)
         showGameScreen()

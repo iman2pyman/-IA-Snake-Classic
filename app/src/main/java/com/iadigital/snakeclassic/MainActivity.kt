@@ -298,6 +298,7 @@ class MainActivity : Activity() {
             return
         }
         fullScreenActive = false
+        game.setEntityScale(1f)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         restoreSystemBars()
         inGame = true

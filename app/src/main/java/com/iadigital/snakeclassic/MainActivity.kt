@@ -142,7 +142,7 @@ class MainActivity : Activity() {
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
             setBackgroundColor(0xFF080B0E.toInt())
-            addView(centeredStage, ScrollView.LayoutParams(-1, handsetHeight))
+            addView(centeredStage, android.view.ViewGroup.LayoutParams(-1, handsetHeight))
         })
     }
 
@@ -298,7 +298,7 @@ class MainActivity : Activity() {
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
             setBackgroundColor(0xFF080B0E.toInt())
-            addView(centeredStage, ScrollView.LayoutParams(-1, handsetHeight))
+            addView(centeredStage, android.view.ViewGroup.LayoutParams(-1, handsetHeight))
         })
     }
 

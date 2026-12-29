@@ -1,4 +1,4 @@
-name: Android Verification Only
+name: Android Build and Verification
 
 on:
   push:
@@ -31,3 +31,14 @@ jobs:
           gradle-version: "8.9"
       - name: Verify Kotlin compilation and JVM rules tests
         run: gradle --no-daemon :app:compileDebugKotlin :app:testDebugUnitTest
+
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IA-Snake-Classic-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

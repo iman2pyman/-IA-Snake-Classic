@@ -37,20 +37,35 @@ internal object SnakeBoard {
                 (cell.x in 5..24 && cell.y == 14) ||
                 (cell.x == 6 && cell.y in 6..13) ||
                 (cell.x == 23 && cell.y in 6..13)
-            // New Maze 6: balanced, mirrored corridors with open central lanes.
-            6 -> border ||
-                (cell.y == 5 && (cell.x in 3..12 || cell.x in 17..26)) ||
-                (cell.y == 14 && (cell.x in 3..12 || cell.x in 17..26)) ||
-                (cell.x == 7 && cell.y in 7..12) ||
-                (cell.x == 22 && cell.y in 7..12)
-            // New Maze 7: winding corridors with alternating openings.
-            else -> border ||
-                (cell.y == 4 && cell.x in 3..25 && cell.x !in 8..10) ||
-                (cell.x == 25 && cell.y in 5..15 && cell.y !in 9..11) ||
-                (cell.y == 15 && cell.x in 4..25 && cell.x !in 18..20) ||
-                (cell.x == 4 && cell.y in 6..14 && cell.y !in 10..12) ||
-                (cell.y == 9 && cell.x in 9..20 && cell.x !in 14..16) ||
-                (cell.x == 20 && cell.y in 10..13)
+            // Maze 6: four clear exits and a connected, symmetric cross-corridor layout.
+            6 -> (border && !(
+                (cell.y == 0 && cell.x in 14..15) ||
+                (cell.y == ROWS - 1 && cell.x in 14..15) ||
+                (cell.x == 0 && cell.y in 9..10) ||
+                (cell.x == COLUMNS - 1 && cell.y in 9..10)
+            )) ||
+                (cell.y == 4 && cell.x in 3..11) ||
+                (cell.y == 4 && cell.x in 18..26) ||
+                (cell.y == 15 && cell.x in 3..11) ||
+                (cell.y == 15 && cell.x in 18..26) ||
+                (cell.x == 7 && cell.y in 5..8) ||
+                (cell.x == 22 && cell.y in 5..8) ||
+                (cell.x == 7 && cell.y in 11..14) ||
+                (cell.x == 22 && cell.y in 11..14)
+            // Maze 7: asymmetric winding lanes with four different perimeter exits.
+            else -> (border && !(
+                (cell.y == 0 && cell.x in 5..7) ||
+                (cell.x == COLUMNS - 1 && cell.y in 5..7) ||
+                (cell.y == ROWS - 1 && cell.x in 22..24) ||
+                (cell.x == 0 && cell.y in 13..15)
+            )) ||
+                (cell.y == 4 && cell.x in 8..25) ||
+                (cell.x == 25 && cell.y in 5..15) ||
+                (cell.y == 15 && cell.x in 4..24) ||
+                (cell.x == 4 && cell.y in 5..14) ||
+                (cell.y == 9 && cell.x in 8..20) ||
+                (cell.x == 13 && cell.y in 5..8) ||
+                (cell.x == 18 && cell.y in 10..14)
         }
     }
 

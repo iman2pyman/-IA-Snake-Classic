@@ -346,64 +346,31 @@ class MainActivity : Activity() {
     private fun enterFullScreenGame() {
         fullScreenActive = true
         inGame = true
-        scoreView = text("SCORE %04d".format(game.currentScore()), 15f, 0xFFE0EBCB.toInt()).apply {
+        game.setEntityScale(0.5f)
+        scoreView = text("SCORE %04d".format(game.currentScore()), 15f, 0xFF263B2A.toInt()).apply {
             setPadding(dp(12), dp(6), dp(12), dp(6))
-            setBackgroundColor(0x660D1A10)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xCCB5C98F.toInt()); setStroke(dp(1), 0xFF718B58.toInt()); cornerRadius = dp(10).toFloat()
+            }
             elevation = dp(4).toFloat()
         }
-        val root = FrameLayout(this).apply {
-            setBackgroundColor(0xFF101A12.toInt())
-            clipChildren = true
-            clipToPadding = true
-        }
+        val root = FrameLayout(this).apply { setBackgroundColor(0xFFB5C98F.toInt()); clipChildren = true; clipToPadding = true }
         root.addView(game, FrameLayout.LayoutParams(-1, -1))
-        root.addView(scoreView, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        ).apply { topMargin = dp(8) })
-
-        fun directionKey(symbol: String, direction: Int, gravity: Int) {
-            val key = TextView(this).apply {
-                text = symbol
-                textSize = 29f
-                typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
-                this.gravity = Gravity.CENTER
-                setTextColor(0xFFE3F0D5.toInt())
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(0x992B492F.toInt())
-                    setStroke(dp(2), 0xAAABC99A.toInt())
-                }
-                alpha = 0.88f
-                elevation = dp(7).toFloat()
-                contentDescription = symbol
-                setOnClickListener { game.turn(direction); playKeyClick() }
-            }
-            val size = dp(66)
-            root.addView(key, FrameLayout.LayoutParams(size, size, gravity).apply {
-                val margin = dp(15)
-                leftMargin = margin; rightMargin = margin
-                topMargin = margin; bottomMargin = margin
-            })
+        root.addView(scoreView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(8) })
+        val pauseButton = TextView(this).apply {
+            text = "Ⅱ"; textSize = 25f
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER; setTextColor(0xFF263B2A.toInt())
+            background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xE6C7D9A2.toInt()); setStroke(dp(2), 0xFF526D42.toInt()) }
+            elevation = dp(8).toFloat(); contentDescription = "Pause or resume game"
+            setOnClickListener { game.startOrPause(); text = if (text == "Ⅱ") "▶" else "Ⅱ"; playKeyClick() }
         }
-        directionKey("▲", SnakeView.UP, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
-        directionKey("▼", SnakeView.DOWN, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-        directionKey("◀", SnakeView.LEFT, Gravity.CENTER_VERTICAL or Gravity.START)
-        directionKey("▶", SnakeView.RIGHT, Gravity.CENTER_VERTICAL or Gravity.END)
-        // Request a fixed landscape orientation (not SENSOR_LANDSCAPE): some
-        // phones keep sensor rotation disabled, which otherwise leaves this screen portrait.
+        val controlSize = dp(58)
+        root.addView(pauseButton, FrameLayout.LayoutParams(controlSize, controlSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = dp(18); bottomMargin = dp(18) })
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         setContentView(root)
-        root.post {
-            hideSystemBars()
-            root.requestLayout()
-        }
-        game.post {
-            if (inGame && fullScreenActive) {
-                game.resume()
-                scoreView.text = "SCORE %04d".format(game.currentScore())
-            }
-        }
+        root.post { hideSystemBars(); root.requestLayout() }
+        game.post { if (inGame && fullScreenActive) { game.resume(); scoreView.text = "SCORE %04d".format(game.currentScore()) } }
     }
 
     @Suppress("DEPRECATION")

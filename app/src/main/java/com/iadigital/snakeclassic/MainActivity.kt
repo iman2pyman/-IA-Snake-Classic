@@ -35,6 +35,16 @@ class MainActivity : Activity() {
         highScores.addAll(getPreferences(MODE_PRIVATE).getString("high_scores", "")
             .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.sortedDescending().take(5))
         soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
+        // Android 13+ routes system Back through OnBackInvokedDispatcher.
+        // Register explicitly so the same two-stage behavior works with
+        // gesture navigation as well as the legacy three-button navigation.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT
+            ) {
+                handleSystemBack()
+            }
+        }
         showMenu()
     }
 
@@ -311,18 +321,18 @@ class MainActivity : Activity() {
         return super.dispatchKeyEvent(event)
     }
 
-    @Deprecated("Deprecated in Android API 33; retained for classic back navigation")
-    override fun onBackPressed() {
-        // During gameplay, one Back press pauses and returns to the main menu.
-        // The exit confirmation sequence starts only after the menu is visible.
+    private fun handleSystemBack() {
+        // First Back in a game always returns to the main menu.
         if (inGame) {
             lastBackPressedAt = 0L
             returnToMenu()
             return
         }
 
+        // On the main menu, two consecutive presses within two seconds exit.
         val now = android.os.SystemClock.elapsedRealtime()
         if (lastBackPressedAt != 0L && now - lastBackPressedAt <= 2_000L) {
+            lastBackPressedAt = 0L
             finish()
             return
         }
@@ -333,6 +343,11 @@ class MainActivity : Activity() {
             "برای خروج، دوباره دکمه بازگشت را بزنید",
             android.widget.Toast.LENGTH_SHORT
         ).show()
+    }
+
+    @Deprecated("Deprecated in Android API 33; retained for older Android versions")
+    override fun onBackPressed() {
+        handleSystemBack()
     }
 
     override fun onPause() {

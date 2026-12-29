@@ -251,11 +251,20 @@ class MainActivity : Activity() {
 
     private fun continueGame() {
         val previous = savedGame ?: return
-        savedGame = null
         game = previous
         game.setSoundEnabled(soundEnabled)
         showGameScreen()
-        game.resume()
+        // Resume only after the saved SnakeView is attached to the new LCD
+        // hierarchy. This avoids losing its tick callback during view reparenting.
+        game.post {
+            if (inGame && ::game.isInitialized && game === previous) {
+                game.resume()
+                if (::scoreView.isInitialized) {
+                    scoreView.text = "SCORE %04d".format(game.currentScore())
+                }
+                savedGame = null
+            }
+        }
     }
 
     private fun showGameScreen() {

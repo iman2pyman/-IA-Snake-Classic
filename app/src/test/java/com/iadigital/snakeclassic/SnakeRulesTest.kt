@@ -104,3 +104,71 @@ class SnakeRulesTest {
         assertEquals(160L, previous)
     }
 }
+
+
+class SnakeBoardMazeTest {
+    private fun reachableFromCenter(maze: Int): Set<SnakeBoard.Cell> {
+        val start = SnakeBoard.Cell(SnakeBoard.COLUMNS / 2, SnakeBoard.ROWS / 2)
+        val seen = linkedSetOf(start)
+        val queue = ArrayDeque<SnakeBoard.Cell>()
+        queue.add(start)
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            val neighbors = listOf(
+                SnakeBoard.Cell(current.x, current.y - 1),
+                SnakeBoard.Cell(current.x + 1, current.y),
+                SnakeBoard.Cell(current.x, current.y + 1),
+                SnakeBoard.Cell(current.x - 1, current.y)
+            )
+            for (next in neighbors) {
+                if (next.x !in 0 until SnakeBoard.COLUMNS ||
+                    next.y !in 0 until SnakeBoard.ROWS ||
+                    SnakeBoard.isWall(next, maze) || !seen.add(next)
+                ) continue
+                queue.add(next)
+            }
+        }
+        return seen
+    }
+
+    @Test fun mazeSixHasFourReachablePerimeterExits() {
+        val reachable = reachableFromCenter(6)
+        val exits = listOf(
+            SnakeBoard.Cell(14, 0), SnakeBoard.Cell(15, 0),
+            SnakeBoard.Cell(14, SnakeBoard.ROWS - 1), SnakeBoard.Cell(15, SnakeBoard.ROWS - 1),
+            SnakeBoard.Cell(0, 9), SnakeBoard.Cell(0, 10),
+            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 9),
+            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 10)
+        )
+        exits.forEach { assertTrue("Maze 6 exit $it must connect to the center", it in reachable) }
+    }
+
+    @Test fun mazeSevenHasFourReachablePerimeterExits() {
+        val reachable = reachableFromCenter(7)
+        val exits = listOf(
+            SnakeBoard.Cell(5, 0), SnakeBoard.Cell(6, 0), SnakeBoard.Cell(7, 0),
+            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 5),
+            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 6),
+            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 7),
+            SnakeBoard.Cell(22, SnakeBoard.ROWS - 1),
+            SnakeBoard.Cell(23, SnakeBoard.ROWS - 1),
+            SnakeBoard.Cell(24, SnakeBoard.ROWS - 1),
+            SnakeBoard.Cell(0, 13), SnakeBoard.Cell(0, 14), SnakeBoard.Cell(0, 15)
+        )
+        exits.forEach { assertTrue("Maze 7 exit $it must connect to the center", it in reachable) }
+    }
+
+    @Test fun mazesSixAndSevenHaveDifferentWallLayouts() {
+        val wallsSix = (0 until SnakeBoard.ROWS).flatMap { y ->
+            (0 until SnakeBoard.COLUMNS).map { x ->
+                SnakeBoard.isWall(SnakeBoard.Cell(x, y), 6)
+            }
+        }
+        val wallsSeven = (0 until SnakeBoard.ROWS).flatMap { y ->
+            (0 until SnakeBoard.COLUMNS).map { x ->
+                SnakeBoard.isWall(SnakeBoard.Cell(x, y), 7)
+            }
+        }
+        assertFalse("Maze 6 and Maze 7 must not be copies", wallsSix == wallsSeven)
+    }
+}

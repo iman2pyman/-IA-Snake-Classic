@@ -28,6 +28,7 @@ class SnakeView(
         private const val COLS = SnakeBoard.COLUMNS
         private const val ROWS = SnakeBoard.ROWS
         private const val BONUS_LIFETIME_MS = 7_000L
+        const val LCD_PAPER = 0xFFB5C98F.toInt()
     }
 
     private val snake = ArrayDeque<Cell>()
@@ -67,7 +68,7 @@ class SnakeView(
     }
     private val ink = 0xFF263B2A.toInt()
     // Richer Nokia-style green LCD tone.
-    private val paper = 0xFFB5C98F.toInt()
+    private val paper = LCD_PAPER
     private val shade = 0xFFA0B97B.toInt()
 
     private val tick = object : Runnable {
@@ -83,7 +84,7 @@ class SnakeView(
 
     fun setOptions(level: Int = speedLevel, mazeNumber: Int = maze) {
         speedLevel = level.coerceIn(1, 9)
-        maze = mazeNumber.coerceIn(0, 5)
+        maze = mazeNumber.coerceIn(0, SnakeRules.MAZE_COUNT)
         reset()
     }
     fun setSoundEnabled(enabled: Boolean) { soundEnabled = enabled }

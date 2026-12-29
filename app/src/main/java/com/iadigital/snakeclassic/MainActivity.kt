@@ -34,6 +34,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Keep the Nokia shell portrait by default; gameplay can explicitly request landscape.
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         window.statusBarColor = 0xFF171D24.toInt()
         window.navigationBarColor = 0xFF171D24.toInt()
         bestScore = getPreferences(MODE_PRIVATE).getInt("best_score", 0)
@@ -336,8 +338,6 @@ class MainActivity : Activity() {
     private fun enterFullScreenGame() {
         fullScreenActive = true
         inGame = true
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        hideSystemBars()
         scoreView = text("SCORE %04d".format(game.currentScore()), 15f, 0xFFE0EBCB.toInt()).apply {
             setPadding(dp(12), dp(6), dp(12), dp(6))
             setBackgroundColor(0x660D1A10)
@@ -382,7 +382,14 @@ class MainActivity : Activity() {
         directionKey("▼", SnakeView.DOWN, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
         directionKey("◀", SnakeView.LEFT, Gravity.CENTER_VERTICAL or Gravity.START)
         directionKey("▶", SnakeView.RIGHT, Gravity.CENTER_VERTICAL or Gravity.END)
+        // Attach the full-bleed board first, then request landscape. This avoids
+        // measuring the game against the old portrait window on Android 11 devices.
         setContentView(root)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        root.post {
+            hideSystemBars()
+            root.requestLayout()
+        }
         game.post {
             if (inGame && fullScreenActive) {
                 game.resume()

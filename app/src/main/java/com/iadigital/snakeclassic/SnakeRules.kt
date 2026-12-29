@@ -5,7 +5,7 @@ package com.iadigital.snakeclassic
  * Values are isolated here so gameplay tuning can be verified without Android UI.
  */
 internal object SnakeRules {
-    const val MAZE_COUNT = 5
+    const val MAZE_COUNT = 7
     const val SPEED_LEVELS = 9
     const val FOODS_PER_BONUS = 5
     const val BONUS_SCORE_MULTIPLIER = 3

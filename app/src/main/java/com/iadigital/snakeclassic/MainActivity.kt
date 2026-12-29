@@ -97,7 +97,7 @@ class MainActivity : Activity() {
         }
 
     private fun menuRows(): List<String> = buildList {
-        add("MAZE       %d / 5".format(selectedMaze))
+        add("MAZE       %d / %d".format(selectedMaze, SnakeRules.MAZE_COUNT))
         add("SPEED      %d / 9".format(selectedLevel))
         add(when { fullScreenMode -> "PHONE SIZE  FULL SCREEN"; largeHandset -> "PHONE SIZE  LARGE"; else -> "PHONE SIZE  NORMAL" })
         add("START GAME")
@@ -154,7 +154,7 @@ class MainActivity : Activity() {
 
     private fun activateMenuSelection() {
         when (menuRows()[selectedMenuIndex].substringBefore(' ')) {
-            "MAZE" -> selectedMaze = (selectedMaze + 1) % 6
+            "MAZE" -> selectedMaze = (selectedMaze + 1) % (SnakeRules.MAZE_COUNT + 1)
             "SPEED" -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
             "PHONE" -> changePhoneSize(1)
             "START" -> startGame()
@@ -191,7 +191,7 @@ class MainActivity : Activity() {
 
     private fun changeMenuValue(delta: Int) {
         when (selectedMenuIndex) {
-            0 -> selectedMaze = (selectedMaze + delta).coerceIn(0, 5)
+            0 -> selectedMaze = (selectedMaze + delta).coerceIn(0, SnakeRules.MAZE_COUNT)
             1 -> selectedLevel = (selectedLevel + delta).coerceIn(1, 9)
             2 -> changePhoneSize(delta)
         }
@@ -211,7 +211,7 @@ class MainActivity : Activity() {
                 2 -> changePhoneSize(-1)
             }
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_6 -> when (selectedMenuIndex) {
-                0 -> selectedMaze = (selectedMaze + 1).coerceAtMost(5)
+                0 -> selectedMaze = (selectedMaze + 1).coerceAtMost(SnakeRules.MAZE_COUNT)
                 1 -> selectedLevel = (selectedLevel + 1).coerceAtMost(9)
                 2 -> changePhoneSize(1)
             }

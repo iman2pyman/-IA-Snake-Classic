@@ -59,13 +59,11 @@ internal object SnakeBoard {
                 (cell.y == ROWS - 1 && cell.x in 22..24) ||
                 (cell.x == 0 && cell.y in 13..15)
             )) ||
-                (cell.y == 4 && cell.x in 8..25) ||
-                (cell.x == 25 && cell.y in 5..15) ||
-                (cell.y == 15 && cell.x in 4..24) ||
-                (cell.x == 4 && cell.y in 5..14) ||
-                (cell.y == 9 && cell.x in 8..20) ||
-                (cell.x == 13 && cell.y in 5..8) ||
-                (cell.x == 18 && cell.y in 10..14)
+                (cell.y == 4 && cell.x in 9..18) ||
+                (cell.x == 23 && cell.y in 6..12) ||
+                (cell.y == 15 && cell.x in 8..19) ||
+                (cell.x == 6 && cell.y in 7..12) ||
+                (cell.y == 9 && cell.x in 11..18)
         }
     }
 

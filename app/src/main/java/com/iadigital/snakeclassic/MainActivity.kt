@@ -17,6 +17,7 @@ class MainActivity : Activity() {
     private var savedGame: SnakeView? = null
     private var selectedLevel = 1
     private var selectedMaze = 0
+    private var selectedTheme = 0
     private var selectedMenuIndex = 0
     private var bestScore = 0
     private var challengeBestScore = 0
@@ -41,6 +42,7 @@ class MainActivity : Activity() {
         highScores.addAll(getPreferences(MODE_PRIVATE).getString("high_scores", "")
             .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.sortedDescending().take(5))
         soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
+        selectedTheme = getPreferences(MODE_PRIVATE).getInt("appearance_theme", 0).coerceIn(0, SnakeAppearance.THEMES.lastIndex)
         largeHandset = true
         // Android 13+ routes system Back through OnBackInvokedDispatcher.
         // Register explicitly so the same two-stage behavior works with
@@ -95,6 +97,7 @@ class MainActivity : Activity() {
         }
 
     private fun menuRows(): List<String> = buildList {
+        add("APPEARANCE  " + SnakeAppearance.THEMES[selectedTheme].name)
         add("MAZE       %d / %d".format(selectedMaze, SnakeRules.MAZE_COUNT))
         add("SPEED      %d / 9".format(selectedLevel))
         add(if (largeHandset) "PHONE SIZE  LARGE" else "PHONE SIZE  NORMAL")
@@ -156,6 +159,10 @@ class MainActivity : Activity() {
 
     private fun activateMenuSelection() {
         when (menuRows()[selectedMenuIndex].substringBefore(' ')) {
+            "APPEARANCE" -> {
+                selectedTheme = (selectedTheme + 1) % SnakeAppearance.THEMES.size
+                getPreferences(MODE_PRIVATE).edit().putInt("appearance_theme", selectedTheme).apply()
+            }
             "MAZE" -> selectedMaze = (selectedMaze + 1) % (SnakeRules.MAZE_COUNT + 1)
             "SPEED" -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
             "START" -> startGame()
@@ -179,8 +186,12 @@ class MainActivity : Activity() {
 
     private fun changeMenuValue(delta: Int) {
         when (selectedMenuIndex) {
-            0 -> selectedMaze = (selectedMaze + delta).coerceIn(0, SnakeRules.MAZE_COUNT)
-            1 -> selectedLevel = (selectedLevel + delta).coerceIn(1, 9)
+            0 -> {
+                selectedTheme = (selectedTheme + delta + SnakeAppearance.THEMES.size) % SnakeAppearance.THEMES.size
+                getPreferences(MODE_PRIVATE).edit().putInt("appearance_theme", selectedTheme).apply()
+            }
+            1 -> selectedMaze = (selectedMaze + delta).coerceIn(0, SnakeRules.MAZE_COUNT)
+            2 -> selectedLevel = (selectedLevel + delta).coerceIn(1, 9)
         }
         playKeyClick()
         showMenu()
@@ -269,6 +280,7 @@ class MainActivity : Activity() {
             if (challengeMode) recordChallengeScore(value) else recordHighScore(value)
         })
         game.setOptions(selectedLevel, if (challengeMode) 0 else selectedMaze)
+        game.setAppearanceTheme(selectedTheme)
         if (challengeMode) game.startChallenge()
         game.setSoundEnabled(soundEnabled)
         savedGame = null
@@ -283,6 +295,7 @@ class MainActivity : Activity() {
         // otherwise Android throws IllegalStateException (child already has a parent).
         (previous.parent as? android.view.ViewGroup)?.removeView(previous)
         game = previous
+        game.setAppearanceTheme(selectedTheme)
         game.setSoundEnabled(soundEnabled)
         showGameScreen()
         // Resume only after the saved SnakeView is attached to the new LCD

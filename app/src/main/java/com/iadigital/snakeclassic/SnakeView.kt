@@ -127,7 +127,8 @@ class SnakeView(
             return
         }
         challengeStage++
-        maze = challengeStage
+        maze = SnakeRules.challengeMaze(challengeStage)
+        onScore(score)
         snake.clear()
         snake.addAll(SnakeBoard.initialSnake())
         direction = RIGHT

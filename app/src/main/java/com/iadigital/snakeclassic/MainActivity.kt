@@ -97,6 +97,7 @@ class MainActivity : Activity() {
         add("SPEED      %d / 9".format(selectedLevel))
         add(if (largeHandset) "PHONE SIZE  LARGE" else "PHONE SIZE  NORMAL")
         add("START GAME")
+        add("CHALLENGE MODE")
         if (savedGame != null) add("CONTINUE")
         add(if (soundEnabled) "SOUND       ON" else "SOUND      OFF")
         add("HIGH SCORES")
@@ -157,6 +158,7 @@ class MainActivity : Activity() {
             "SPEED" -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
             "PHONE" -> changePhoneSize(1)
             "START" -> startGame()
+            "CHALLENGE" -> startGame(challengeMode = true)
             "CONTINUE" -> continueGame()
             "SOUND" -> {
                 soundEnabled = !soundEnabled
@@ -246,15 +248,20 @@ class MainActivity : Activity() {
             .setPositiveButton("OK", null).show()
     }
 
-    private fun startGame() {
+    private fun startGame(challengeMode: Boolean = false) {
         game = SnakeView(this, onScore = { value ->
-            if (::scoreView.isInitialized) scoreView.text = "SCORE %04d".format(value)
+            if (::scoreView.isInitialized) {
+                scoreView.text = if (challengeMode) {
+                    "STAGE %d/8  SCORE %04d".format(game.challengeStage(), value)
+                } else "SCORE %04d".format(value)
+            }
             if (value > bestScore) {
                 bestScore = value
                 getPreferences(MODE_PRIVATE).edit().putInt("best_score", bestScore).apply()
             }
         }, onGameOver = { value -> recordHighScore(value) })
-        game.setOptions(selectedLevel, selectedMaze)
+        game.setOptions(selectedLevel, if (challengeMode) 0 else selectedMaze)
+        if (challengeMode) game.startChallenge()
         game.setSoundEnabled(soundEnabled)
         savedGame = null
         showGameScreen()
@@ -287,7 +294,11 @@ class MainActivity : Activity() {
         game.setEntityScale(1f)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         inGame = true
-        scoreView = text("0000", 11f, 0xFF263B2A.toInt()).apply {
+        scoreView = text(
+            if (game.isChallengeMode()) "STAGE %d/8  SCORE %04d".format(game.challengeStage(), game.currentScore())
+            else "SCORE %04d".format(game.currentScore()),
+            if (game.isChallengeMode()) 8.5f else 11f, 0xFF263B2A.toInt()
+        ).apply {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
         val handset = NokiaHandsetLayout(this)

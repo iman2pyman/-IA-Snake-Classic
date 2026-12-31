@@ -148,6 +148,28 @@ class SnakeBoardMazeTest {
         }
     }
 
+    @Test fun mazeEightHasOpenPerimeterAndTwoCentralZigzagWalls() {
+        for (x in 0 until SnakeBoard.COLUMNS) {
+            assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(x, 0), 8))
+            assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(x, SnakeBoard.ROWS - 1), 8))
+        }
+        for (y in 0 until SnakeBoard.ROWS) {
+            assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(0, y), 8))
+            assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, y), 8))
+        }
+        val upper = (4..25).map { x ->
+            val y = if (((x - 4) / 4) % 2 == 0) 6 else 8
+            SnakeBoard.isWall(SnakeBoard.Cell(x, y), 8)
+        }
+        val lower = (4..25).map { x ->
+            val y = if (((x - 4) / 4) % 2 == 0) 12 else 14
+            SnakeBoard.isWall(SnakeBoard.Cell(x, y), 8)
+        }
+        assertTrue(upper.all { it })
+        assertTrue(lower.all { it })
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(15, 10), 8))
+    }
+
     @Test fun mazesSixAndSevenHaveDifferentWallLayouts() {
         val wallsSix = (0 until SnakeBoard.ROWS).flatMap { y ->
             (0 until SnakeBoard.COLUMNS).map { x ->

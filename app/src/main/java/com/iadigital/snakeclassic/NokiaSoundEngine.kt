@@ -13,7 +13,7 @@ import kotlin.math.sin
  * and no copyrighted Nokia recording is bundled.
  */
 internal class NokiaSoundEngine {
-    enum class Cue { KEY, FOOD, BONUS, CRASH }
+    enum class Cue { KEY, FOOD, BONUS, CRASH, VICTORY }
 
     private data class Note(val hz: Double, val durationMs: Int, val volume: Double = 0.24)
 
@@ -39,6 +39,8 @@ internal class NokiaSoundEngine {
         Cue.FOOD -> listOf(Note(880.0, 48), Note(1175.0, 65))
         Cue.BONUS -> listOf(Note(1047.0, 55), Note(1397.0, 55), Note(1760.0, 90))
         Cue.CRASH -> listOf(Note(620.0, 90), Note(415.0, 110), Note(250.0, 170))
+        // Original celebratory chiptune-style fanfare, synthesized locally.
+        Cue.VICTORY -> listOf(Note(784.0, 100), Note(988.0, 100), Note(1175.0, 140), Note(1568.0, 180), Note(1175.0, 100), Note(1568.0, 260))
     }
 
     private fun playNow(notes: List<Note>) {

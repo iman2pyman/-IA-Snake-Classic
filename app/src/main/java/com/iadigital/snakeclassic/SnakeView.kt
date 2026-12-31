@@ -326,6 +326,15 @@ class SnakeView(
         bodyPaint.color = ink
         bodyPaint.strokeWidth = cellSize * .88f * entityScale
         canvas.drawPath(path, bodyPaint)
+
+        // Give the head a slightly fuller, rounded nose so its visible edge
+        // approaches a wall consistently with the grid-cell collision point.
+        val head = snake.first()
+        val headX = originX + (head.x + .5f) * cellWidth
+        val headY = originY + (head.y + .5f) * cellHeight
+        bodyPaint.style = Paint.Style.FILL
+        canvas.drawCircle(headX, headY, minOf(cellWidth, cellHeight) * .34f, bodyPaint)
+        bodyPaint.style = Paint.Style.STROKE
     }
 
     private fun drawCell(canvas: Canvas, c: Cell, inset: Float) {

@@ -48,12 +48,22 @@ internal object SnakeBoard {
                 (cell.x == 7 && cell.y in 11..14) ||
                 (cell.x == 22 && cell.y in 11..14)
             // Maze 7: asymmetric winding lanes with four different perimeter exits.
-            else -> border ||
+            7 -> border ||
                 (cell.y == 4 && cell.x in 9..18) ||
                 (cell.x == 23 && cell.y in 6..12) ||
                 (cell.y == 15 && cell.x in 8..19) ||
                 (cell.x == 6 && cell.y in 7..12) ||
                 (cell.y == 9 && cell.x in 11..18)
+            // Maze 8: open perimeter and two separate, connected zigzag walls
+            // across the central playfield. The outermost cells remain traversable.
+            else -> {
+                val upperLevel = if (((cell.x - 4) / 4) % 2 == 0) 6 else 8
+                val lowerLevel = if (((cell.x - 4) / 4) % 2 == 0) 12 else 14
+                val upperConnector = cell.x in 4..25 && (cell.x - 4) % 4 == 3 && cell.y == 7
+                val lowerConnector = cell.x in 4..25 && (cell.x - 4) % 4 == 3 && cell.y == 13
+                (cell.x in 4..25 && (cell.y == upperLevel || cell.y == lowerLevel)) ||
+                    upperConnector || lowerConnector
+            }
         }
     }
 

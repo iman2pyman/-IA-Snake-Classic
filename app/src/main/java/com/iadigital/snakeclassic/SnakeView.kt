@@ -220,6 +220,18 @@ class SnakeView(
         invalidate()
     }
 
+    /** Restart after spending one life while preserving score and challenge stage. */
+    fun reviveAfterLife() {
+        handler.removeCallbacks(tick)
+        snake.clear()
+        snake.addAll(SnakeBoard.initialSnake())
+        direction = RIGHT; queuedDirection = RIGHT
+        bonusFood = null; bonusExpiresAt = 0L; pausedAtMs = 0L
+        gameOver = false; running = false; startedOnce = false; challengeWon = false
+        placeFood()
+        invalidate()
+    }
+
     fun reset() {
         handler.removeCallbacks(tick)
         snake.clear()

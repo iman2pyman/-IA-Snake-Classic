@@ -99,10 +99,12 @@ class MainActivity : Activity() {
             includeFontPadding = false
         }
 
+    // In the local test build every appearance can be previewed without payment.
+    // Production billing can later apply the purchased-theme entitlement check.
     private fun nextOwnedTheme(delta: Int): Int {
-        val owned = lifeWallet.unlockedThemes.filter { it in SnakeAppearance.THEMES.indices }.sorted()
-        val current = owned.indexOf(selectedTheme).let { if (it < 0) 0 else it }
-        return owned[(current + delta + owned.size) % owned.size]
+        val available = SnakeAppearance.THEMES.indices.toList()
+        val current = available.indexOf(selectedTheme).let { if (it < 0) 0 else it }
+        return available[(current + delta + available.size) % available.size]
     }
 
     private fun menuRows(): List<String> = buildList {
@@ -220,7 +222,7 @@ class MainActivity : Activity() {
                 2 -> selectedLevel = (selectedLevel - 1).coerceAtLeast(1)
             }
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_6 -> when (selectedMenuIndex) {
-                0 -> selectedTheme = (selectedTheme + 1) % SnakeAppearance.THEMES.size
+                0 -> selectedTheme = nextOwnedTheme(1)
                 1 -> selectedMaze = (selectedMaze + 1).coerceAtMost(SnakeRules.MAZE_COUNT)
                 2 -> selectedLevel = (selectedLevel + 1).coerceAtMost(9)
             }
@@ -295,18 +297,39 @@ class MainActivity : Activity() {
             "100 LIVES — ALL FOUR PREMIUM SKINS",
             "CANCEL"
         )
-        AlertDialog.Builder(this).setTitle("TEST PACKS — NO PAYMENT")
-            .setMessage("Usable lives: ${lifeWallet.livesPerGame(now)}\nSubscription: $expiry\n\nTest purchase only. Each pack activates or extends access for one year.")
+        AlertDialog.Builder(this).setTitle("SUBSCRIPTION PACKS — TEST")
+            .setMessage("Current lives per new game: ${lifeWallet.livesPerGame(now)}\nSubscription expiry: $expiry\n\nSelect a pack to view its benefits and duration.")
             .setItems(choices) { dialog, which ->
                 if (which in 0..2) {
                     val size = listOf(10, 50, 100)[which]
-                    lifeWallet = lifeWallet.buy(size, System.currentTimeMillis())
-                    if (inGame && ::game.isInitialized && game.isGameOver()) currentGameLives = size
-                    saveLifeWallet()
-                    selectedTheme = lifeWallet.unlockedThemes.maxOrNull() ?: 0
-                    getPreferences(MODE_PRIVATE).edit().putInt("appearance_theme", selectedTheme).apply()
+                    val skinNames = when (size) {
+                        10 -> "Ocean Blue"
+                        50 -> "Ocean Blue + Amber Gold"
+                        else -> "Ocean Blue + Amber Gold + Purple Night + Ruby Red"
+                    }
+                    val details = "LIVES PER NEW GAME: $size\nDURATION: 1 year\nINCLUDES: $skinNames\n\nThis is a local test activation. No payment is taken. The real purchase button will be enabled in the signed Cafe Bazaar release."
+                    val detailDialog = AlertDialog.Builder(this)
+                        .setTitle("$size LIVES — TEST PACK")
+                        .setMessage(details)
+                        .setPositiveButton("ACTIVATE FOR TEST") { _, _ ->
+                            lifeWallet = lifeWallet.buy(size, System.currentTimeMillis())
+                            if (inGame && ::game.isInitialized && game.isGameOver()) {
+                                currentGameLives = lifeWallet.livesPerGame(System.currentTimeMillis())
+                            }
+                            saveLifeWallet()
+                            selectedTheme = lifeWallet.unlockedThemes.maxOrNull() ?: 0
+                            getPreferences(MODE_PRIVATE).edit().putInt("appearance_theme", selectedTheme).apply()
+                            if (inGame && ::game.isInitialized && game.isGameOver()) showGameOverDialog()
+                            else showMenu()
+                        }
+                        .setNegativeButton("CLOSE", null)
+                        .setNeutralButton("FINAL PURCHASE — DISABLED", null)
+                        .create()
+                    detailDialog.setOnShowListener {
+                        detailDialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.isEnabled = false
+                    }
                     dialog.dismiss()
-                    showMenu()
+                    detailDialog.show()
                 }
             }.show()
     }

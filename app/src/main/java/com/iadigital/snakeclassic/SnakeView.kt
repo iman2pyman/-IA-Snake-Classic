@@ -333,7 +333,10 @@ class SnakeView(
         val headX = originX + (head.x + .5f) * cellWidth
         val headY = originY + (head.y + .5f) * cellHeight
         bodyPaint.style = Paint.Style.FILL
-        canvas.drawCircle(headX, headY, minOf(cellWidth, cellHeight) * .34f, bodyPaint)
+        // Extend the visible nose to the cell boundary. Collision is checked when
+        // the next cell is entered, so this makes the stopped head visibly
+        // touch the wall instead of appearing to stop short of it.
+        canvas.drawCircle(headX, headY, minOf(cellWidth, cellHeight) * .52f, bodyPaint)
         bodyPaint.style = Paint.Style.STROKE
     }
 

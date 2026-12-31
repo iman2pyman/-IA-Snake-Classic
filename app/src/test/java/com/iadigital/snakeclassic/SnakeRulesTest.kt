@@ -131,31 +131,21 @@ class SnakeBoardMazeTest {
         return seen
     }
 
-    @Test fun mazeSixHasFourReachablePerimeterExits() {
-        val reachable = reachableFromCenter(6)
-        val exits = listOf(
-            SnakeBoard.Cell(14, 0), SnakeBoard.Cell(15, 0),
-            SnakeBoard.Cell(14, SnakeBoard.ROWS - 1), SnakeBoard.Cell(15, SnakeBoard.ROWS - 1),
-            SnakeBoard.Cell(0, 9), SnakeBoard.Cell(0, 10),
-            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 9),
-            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 10)
-        )
-        exits.forEach { assertTrue("Maze 6 exit $it must connect to the center", it in reachable) }
-    }
-
-    @Test fun mazeSevenHasFourReachablePerimeterExits() {
-        val reachable = reachableFromCenter(7)
-        val exits = listOf(
-            SnakeBoard.Cell(5, 0), SnakeBoard.Cell(6, 0), SnakeBoard.Cell(7, 0),
-            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 5),
-            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 6),
-            SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 7),
-            SnakeBoard.Cell(22, SnakeBoard.ROWS - 1),
-            SnakeBoard.Cell(23, SnakeBoard.ROWS - 1),
-            SnakeBoard.Cell(24, SnakeBoard.ROWS - 1),
-            SnakeBoard.Cell(0, 13), SnakeBoard.Cell(0, 14), SnakeBoard.Cell(0, 15)
-        )
-        exits.forEach { assertTrue("Maze 7 exit $it must connect to the center", it in reachable) }
+    @Test fun mazesSixAndSevenHaveSolidPerimetersWithoutGhostOpenings() {
+        for (maze in 6..7) {
+            for (x in 0 until SnakeBoard.COLUMNS) {
+                assertTrue("Maze $maze top edge must be closed at x=$x",
+                    SnakeBoard.isWall(SnakeBoard.Cell(x, 0), maze))
+                assertTrue("Maze $maze bottom edge must be closed at x=$x",
+                    SnakeBoard.isWall(SnakeBoard.Cell(x, SnakeBoard.ROWS - 1), maze))
+            }
+            for (y in 0 until SnakeBoard.ROWS) {
+                assertTrue("Maze $maze left edge must be closed at y=$y",
+                    SnakeBoard.isWall(SnakeBoard.Cell(0, y), maze))
+                assertTrue("Maze $maze right edge must be closed at y=$y",
+                    SnakeBoard.isWall(SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, y), maze))
+            }
+        }
     }
 
     @Test fun mazesSixAndSevenHaveDifferentWallLayouts() {

@@ -9,6 +9,13 @@ internal object SnakeRules {
     const val SPEED_LEVELS = 9
     const val FOODS_PER_BONUS = 5
     const val BONUS_SCORE_MULTIPLIER = 3
+    const val CHALLENGE_LAST_STAGE = 8
+    const val CHALLENGE_POINTS_PER_STAGE = 100
+
+    fun challengeTargetScore(stage: Int): Int =
+        (stage.coerceIn(0, CHALLENGE_LAST_STAGE) + 1) * CHALLENGE_POINTS_PER_STAGE
+
+    fun challengeMaze(stage: Int): Int = stage.coerceIn(0, CHALLENGE_LAST_STAGE)
 
     fun normalizeLevel(level: Int): Int = level.coerceIn(1, SPEED_LEVELS)
 

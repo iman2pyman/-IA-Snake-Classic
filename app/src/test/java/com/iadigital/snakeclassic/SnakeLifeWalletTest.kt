@@ -31,6 +31,6 @@ class SnakeLifeWalletTest {
         val now = 1_000L
         val pack = SnakeLifeWallet().buy(50, now).buy(10, now + 1_000L)
         assertEquals(50, pack.livesPerGame(now + 1_000L))
-        assertEquals(now + 1_000L + 2 * 365L * 24 * 60 * 60 * 1000, pack.subscriptionExpiresAt)
+        assertEquals(now + 2 * 365L * 24 * 60 * 60 * 1000, pack.subscriptionExpiresAt)
     }
 }

@@ -98,6 +98,12 @@ class MainActivity : Activity() {
             includeFontPadding = false
         }
 
+    private fun nextOwnedTheme(delta: Int): Int {
+        val owned = lifeWallet.unlockedThemes.filter { it in SnakeAppearance.THEMES.indices }.sorted()
+        val current = owned.indexOf(selectedTheme).let { if (it < 0) 0 else it }
+        return owned[(current + delta + owned.size) % owned.size]
+    }
+
     private fun menuRows(): List<String> = buildList {
         add("APPEARANCE  " + SnakeAppearance.THEMES[selectedTheme].name)
         add("MAZE       %d / %d".format(selectedMaze, SnakeRules.MAZE_COUNT))
@@ -163,7 +169,7 @@ class MainActivity : Activity() {
     private fun activateMenuSelection() {
         when (menuRows()[selectedMenuIndex].substringBefore(' ')) {
             "APPEARANCE" -> {
-                selectedTheme = (selectedTheme + 1) % SnakeAppearance.THEMES.size
+                selectedTheme = nextOwnedTheme(1)
                 getPreferences(MODE_PRIVATE).edit().putInt("appearance_theme", selectedTheme).apply()
             }
             "MAZE" -> selectedMaze = (selectedMaze + 1) % (SnakeRules.MAZE_COUNT + 1)
@@ -191,7 +197,7 @@ class MainActivity : Activity() {
     private fun changeMenuValue(delta: Int) {
         when (selectedMenuIndex) {
             0 -> {
-                selectedTheme = (selectedTheme + delta + SnakeAppearance.THEMES.size) % SnakeAppearance.THEMES.size
+                selectedTheme = nextOwnedTheme(delta)
                 getPreferences(MODE_PRIVATE).edit().putInt("appearance_theme", selectedTheme).apply()
             }
             1 -> selectedMaze = (selectedMaze + delta).coerceIn(0, SnakeRules.MAZE_COUNT)
@@ -208,7 +214,7 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_8 -> selectedMenuIndex =
                 (selectedMenuIndex + 1) % menuRows().size
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_4 -> when (selectedMenuIndex) {
-                0 -> selectedTheme = (selectedTheme - 1 + SnakeAppearance.THEMES.size) % SnakeAppearance.THEMES.size
+                0 -> selectedTheme = nextOwnedTheme(-1)
                 1 -> selectedMaze = (selectedMaze - 1).coerceAtLeast(0)
                 2 -> selectedLevel = (selectedLevel - 1).coerceAtLeast(1)
             }

@@ -108,7 +108,10 @@ internal object SnakeBoard {
             2 -> Cell(head.x, head.y + 1)
             else -> Cell(head.x - 1, head.y)
         }
-        return if (maze.coerceIn(0, SnakeRules.MAZE_COUNT) == 0) {
+        // Maze 0 and maze 8 both have an open perimeter: crossing an edge
+        // must continue from the opposite edge instead of treating the screen
+        // boundary as an invisible wall.
+        return if (maze.coerceIn(0, SnakeRules.MAZE_COUNT) in setOf(0, 8)) {
             Cell((raw.x + COLUMNS) % COLUMNS, (raw.y + ROWS) % ROWS)
         } else raw
     }

@@ -93,7 +93,7 @@ class MainActivity : Activity() {
         }
 
     private fun menuRows(): List<String> = buildList {
-        add(if (selectedMaze == 0) "MAZE       NO WALLS" else "MAZE       %d / %d".format(selectedMaze, SnakeRules.MAZE_COUNT))
+        add("MAZE       %d / %d".format(selectedMaze, SnakeRules.MAZE_COUNT))
         add("SPEED      %d / 9".format(selectedLevel))
         add(if (largeHandset) "PHONE SIZE  LARGE" else "PHONE SIZE  NORMAL")
         add("START GAME")

@@ -27,14 +27,35 @@ class SnakeBoardTest {
             SnakeBoard.nextCell(SnakeBoard.Cell(12, 0), 0, 0))
     }
 
-    @Test fun mazesDoNotWrapAndTreatOutsideCellsAsWalls() {
-        for (maze in 1..SnakeRules.MAZE_COUNT) {
+    @Test fun mazesOneThroughSevenDoNotWrapAndTreatOutsideCellsAsWalls() {
+        for (maze in 1..7) {
             val outside = SnakeBoard.nextCell(
                 SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 8), 1, maze
             )
             assertEquals(SnakeBoard.COLUMNS, outside.x)
             assertTrue(SnakeBoard.isWall(outside, maze))
         }
+    }
+
+
+    @Test fun mazeEightHasAnOpenPerimeterAndWrapsAcrossEveryEdge() {
+        for (x in 0 until SnakeBoard.COLUMNS) {
+            assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(x, 0), 8))
+            assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(x, SnakeBoard.ROWS - 1), 8))
+        }
+        for (y in 0 until SnakeBoard.ROWS) {
+            assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(0, y), 8))
+            assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, y), 8))
+        }
+
+        assertEquals(SnakeBoard.Cell(0, 8),
+            SnakeBoard.nextCell(SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 8), 1, 8))
+        assertEquals(SnakeBoard.Cell(SnakeBoard.COLUMNS - 1, 8),
+            SnakeBoard.nextCell(SnakeBoard.Cell(0, 8), 3, 8))
+        assertEquals(SnakeBoard.Cell(12, 0),
+            SnakeBoard.nextCell(SnakeBoard.Cell(12, SnakeBoard.ROWS - 1), 2, 8))
+        assertEquals(SnakeBoard.Cell(12, SnakeBoard.ROWS - 1),
+            SnakeBoard.nextCell(SnakeBoard.Cell(12, 0), 0, 8))
     }
 
     @Test fun perimeterMazeHasClosedBorderAndOpenInterior() {

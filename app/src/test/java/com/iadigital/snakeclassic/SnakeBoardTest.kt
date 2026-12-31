@@ -103,6 +103,21 @@ class SnakeBoardTest {
         assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(6, 4), 5))
     }
 
+    @Test fun everyMazeHasADistinctWallLayoutIncludingNoWalls() {
+        val layouts = (0..SnakeRules.MAZE_COUNT).map { maze ->
+            buildSet {
+                for (y in 0 until SnakeBoard.ROWS) {
+                    for (x in 0 until SnakeBoard.COLUMNS) {
+                        val cell = SnakeBoard.Cell(x, y)
+                        if (SnakeBoard.isWall(cell, maze)) add(cell)
+                    }
+                }
+            }
+        }
+        assertTrue(layouts[0].isEmpty())
+        assertEquals(layouts.size, layouts.toSet().size)
+    }
+
     @Test fun noMazeHasNoInteriorWalls() {
         for (y in 0 until SnakeBoard.ROWS) {
             for (x in 0 until SnakeBoard.COLUMNS) {

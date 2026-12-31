@@ -6,7 +6,6 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -23,8 +22,6 @@ class MainActivity : Activity() {
     private val highScores = mutableListOf<Int>()
     private var soundEnabled = true
     private var largeHandset = false
-    private var fullScreenMode = false
-    private var fullScreenActive = false
     private var inGame = false
     private var lastBackPressedAt = 0L
     private var menuSoundEngine: NokiaSoundEngine? = NokiaSoundEngine()
@@ -42,8 +39,7 @@ class MainActivity : Activity() {
         highScores.addAll(getPreferences(MODE_PRIVATE).getString("high_scores", "")
             .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.sortedDescending().take(5))
         soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
-        fullScreenMode = getPreferences(MODE_PRIVATE).getBoolean("full_screen_mode", false)
-        largeHandset = getPreferences(MODE_PRIVATE).getBoolean("large_handset", false) && !fullScreenMode
+        largeHandset = getPreferences(MODE_PRIVATE).getBoolean("large_handset", false)
         // Android 13+ routes system Back through OnBackInvokedDispatcher.
         // Register explicitly so the same two-stage behavior works with
         // gesture navigation as well as the legacy three-button navigation.
@@ -99,7 +95,7 @@ class MainActivity : Activity() {
     private fun menuRows(): List<String> = buildList {
         add("MAZE       %d / %d".format(selectedMaze, SnakeRules.MAZE_COUNT))
         add("SPEED      %d / 9".format(selectedLevel))
-        add(when { fullScreenMode -> "PHONE SIZE  FULL SCREEN"; largeHandset -> "PHONE SIZE  LARGE"; else -> "PHONE SIZE  NORMAL" })
+        add(if (largeHandset) "PHONE SIZE  LARGE" else "PHONE SIZE  NORMAL")
         add("START GAME")
         if (savedGame != null) add("CONTINUE")
         add(if (soundEnabled) "SOUND       ON" else "SOUND      OFF")
@@ -179,17 +175,9 @@ class MainActivity : Activity() {
     }
 
     private fun changePhoneSize(delta: Int) {
-        val current = when {
-            fullScreenMode -> 2
-            largeHandset -> 1
-            else -> 0
-        }
-        val next = (current + delta + 3) % 3
-        largeHandset = next == 1
-        fullScreenMode = next == 2
+        largeHandset = if (delta == 0) largeHandset else !largeHandset
         getPreferences(MODE_PRIVATE).edit()
-            .putBoolean("large_handset", largeHandset)
-            .putBoolean("full_screen_mode", fullScreenMode).apply()
+            .putBoolean("large_handset", largeHandset).apply()
     }
 
     private fun changeMenuValue(delta: Int) {
@@ -296,14 +284,8 @@ class MainActivity : Activity() {
     }
 
     private fun showGameScreen() {
-        if (fullScreenMode) {
-            enterFullScreenGame()
-            return
-        }
-        fullScreenActive = false
         game.setEntityScale(1f)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        restoreSystemBars()
         inGame = true
         scoreView = text("0000", 11f, 0xFF263B2A.toInt()).apply {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -350,54 +332,6 @@ class MainActivity : Activity() {
         })
     }
 
-    private fun enterFullScreenGame() {
-        fullScreenActive = true
-        inGame = true
-        game.setEntityScale(0.5f)
-        scoreView = text("SCORE %04d".format(game.currentScore()), 15f, 0xFF263B2A.toInt()).apply {
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xCCB5C98F.toInt()); setStroke(dp(1), 0xFF718B58.toInt()); cornerRadius = dp(10).toFloat()
-            }
-            elevation = dp(4).toFloat()
-        }
-        val root = FrameLayout(this).apply { setBackgroundColor(SnakeView.LCD_PAPER); clipChildren = true; clipToPadding = true }
-        root.addView(game, FrameLayout.LayoutParams(-1, -1))
-        root.addView(scoreView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(8) })
-        val pauseButton = TextView(this).apply {
-            text = "Ⅱ"; textSize = 25f
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            gravity = Gravity.CENTER; setTextColor(0xFF263B2A.toInt())
-            background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xE6C7D9A2.toInt()); setStroke(dp(2), 0xFF526D42.toInt()) }
-            elevation = dp(8).toFloat(); contentDescription = "Pause or resume game"
-            setOnClickListener { game.startOrPause(); text = if (text == "Ⅱ") "▶" else "Ⅱ"; playKeyClick() }
-        }
-        val controlSize = dp(58)
-        root.addView(pauseButton, FrameLayout.LayoutParams(controlSize, controlSize, Gravity.BOTTOM or Gravity.END).apply { rightMargin = dp(18); bottomMargin = dp(18) })
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        setContentView(root)
-        root.post { hideSystemBars(); root.requestLayout() }
-        game.post { if (inGame && fullScreenActive) { game.resume(); scoreView.text = "SCORE %04d".format(game.currentScore()) } }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun hideSystemBars() {
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or
-                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            )
-        window.statusBarColor = 0xFF101A12.toInt()
-        window.navigationBarColor = 0xFF101A12.toInt()
-    }
-
-    @Suppress("DEPRECATION")
-    private fun restoreSystemBars() {
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
-        window.statusBarColor = 0xFF171D24.toInt()
-        window.navigationBarColor = 0xFF171D24.toInt()
-    }
-
     private fun playKeyClick() {
         if (!soundEnabled) return
         if (inGame && ::game.isInitialized) game.playUiClick()
@@ -407,7 +341,6 @@ class MainActivity : Activity() {
     private fun returnToMenu() {
         game.pause()
         if (!game.isGameOver()) savedGame = game
-        fullScreenActive = false
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         restoreSystemBars()
         showMenu()

@@ -324,19 +324,11 @@ class SnakeView(
             previous = cell
         }
         bodyPaint.color = ink
-        bodyPaint.strokeWidth = cellSize * .88f * entityScale
+        bodyPaint.strokeWidth = cellSize * 1.0f * entityScale
         canvas.drawPath(path, bodyPaint)
 
-        // Give the head a slightly fuller, rounded nose so its visible edge
-        // approaches a wall consistently with the grid-cell collision point.
-        val head = snake.first()
-        val headX = originX + (head.x + .5f) * cellWidth
-        val headY = originY + (head.y + .5f) * cellHeight
-        bodyPaint.style = Paint.Style.FILL
-        // Extend the visible nose to the cell boundary. Collision is checked when
-        // the next cell is entered, so this makes the stopped head visibly
-        // touch the wall instead of appearing to stop short of it.
-        canvas.drawCircle(headX, headY, minOf(cellWidth, cellHeight) * .52f, bodyPaint)
+        // The round stroke cap is the head. Keep it the same thickness as
+        // the body so it reaches the wall cell edge without a separate enlarged head.
         bodyPaint.style = Paint.Style.STROKE
     }
 

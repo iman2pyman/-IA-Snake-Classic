@@ -59,8 +59,8 @@ internal object SnakeBoard {
             else -> {
                 val upperLevel = if (((cell.x - 4) / 4) % 2 == 0) 6 else 8
                 val lowerLevel = if (((cell.x - 4) / 4) % 2 == 0) 12 else 14
-                val upperConnector = cell.x in 4..25 && (cell.x - 4) % 4 == 3 && cell.y == 7
-                val lowerConnector = cell.x in 4..25 && (cell.x - 4) % 4 == 3 && cell.y == 13
+                val upperConnector = cell.x in 8..24 && cell.x % 4 == 0 && cell.y in 6..8
+                val lowerConnector = cell.x in 8..24 && cell.x % 4 == 0 && cell.y in 12..14
                 (cell.x in 4..25 && (cell.y == upperLevel || cell.y == lowerLevel)) ||
                     upperConnector || lowerConnector
             }

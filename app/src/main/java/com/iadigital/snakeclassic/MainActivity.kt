@@ -204,12 +204,14 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_8 -> selectedMenuIndex =
                 (selectedMenuIndex + 1) % menuRows().size
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_4 -> when (selectedMenuIndex) {
-                0 -> selectedMaze = (selectedMaze - 1).coerceAtLeast(0)
-                1 -> selectedLevel = (selectedLevel - 1).coerceAtLeast(1)
+                0 -> selectedTheme = (selectedTheme - 1 + SnakeAppearance.THEMES.size) % SnakeAppearance.THEMES.size
+                1 -> selectedMaze = (selectedMaze - 1).coerceAtLeast(0)
+                2 -> selectedLevel = (selectedLevel - 1).coerceAtLeast(1)
             }
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_6 -> when (selectedMenuIndex) {
-                0 -> selectedMaze = (selectedMaze + 1).coerceAtMost(SnakeRules.MAZE_COUNT)
-                1 -> selectedLevel = (selectedLevel + 1).coerceAtMost(9)
+                0 -> selectedTheme = (selectedTheme + 1) % SnakeAppearance.THEMES.size
+                1 -> selectedMaze = (selectedMaze + 1).coerceAtMost(SnakeRules.MAZE_COUNT)
+                2 -> selectedLevel = (selectedLevel + 1).coerceAtMost(9)
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_5,
             KeyEvent.KEYCODE_SPACE -> {

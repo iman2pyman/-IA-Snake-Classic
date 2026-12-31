@@ -92,7 +92,12 @@ class SnakeBoardTest {
     @Test fun mazeFiveUsesItsConfiguredOuterAndInnerBarriers() {
         assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(12, 5), 5))
         assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(12, 14), 5))
-        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(6, 9), 5))
+        // The chamber's left wall has a clear one-cell exit at y=9.
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(6, 9), 5))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(5, 9), 5))
+        assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(7, 9), 5))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(6, 8), 5))
+        assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(6, 10), 5))
         assertTrue(SnakeBoard.isWall(SnakeBoard.Cell(23, 10), 5))
         assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(4, 5), 5))
         assertFalse(SnakeBoard.isWall(SnakeBoard.Cell(6, 4), 5))

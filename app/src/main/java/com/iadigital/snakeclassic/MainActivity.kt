@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     private var selectedMaze = 0
     private var selectedMenuIndex = 0
     private var bestScore = 0
+    private var challengeBestScore = 0
     private val highScores = mutableListOf<Int>()
     private var soundEnabled = true
     private var largeHandset = false
@@ -36,6 +37,7 @@ class MainActivity : Activity() {
         window.statusBarColor = 0xFF171D24.toInt()
         window.navigationBarColor = 0xFF171D24.toInt()
         bestScore = getPreferences(MODE_PRIVATE).getInt("best_score", 0)
+        challengeBestScore = getPreferences(MODE_PRIVATE).getInt("challenge_best_score", 0)
         highScores.addAll(getPreferences(MODE_PRIVATE).getString("high_scores", "")
             .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.sortedDescending().take(5))
         soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
@@ -230,6 +232,14 @@ class MainActivity : Activity() {
             .setPositiveButton("OK", null).show()
     }
 
+    private fun recordChallengeScore(value: Int) {
+        if (value > challengeBestScore) {
+            challengeBestScore = value
+            getPreferences(MODE_PRIVATE).edit()
+                .putInt("challenge_best_score", challengeBestScore).apply()
+        }
+    }
+
     private fun recordHighScore(value: Int) {
         savedGame = null
         if (value <= 0) return
@@ -255,11 +265,19 @@ class MainActivity : Activity() {
                     "STAGE %d/8  SCORE %04d".format(game.challengeStage(), value)
                 } else "SCORE %04d".format(value)
             }
-            if (value > bestScore) {
+            if (challengeMode) {
+                if (value > challengeBestScore) {
+                    challengeBestScore = value
+                    getPreferences(MODE_PRIVATE).edit()
+                        .putInt("challenge_best_score", challengeBestScore).apply()
+                }
+            } else if (value > bestScore) {
                 bestScore = value
                 getPreferences(MODE_PRIVATE).edit().putInt("best_score", bestScore).apply()
             }
-        }, onGameOver = { value -> recordHighScore(value) })
+        }, onGameOver = { value ->
+            if (challengeMode) recordChallengeScore(value) else recordHighScore(value)
+        })
         game.setOptions(selectedLevel, if (challengeMode) 0 else selectedMaze)
         if (challengeMode) game.startChallenge()
         game.setSoundEnabled(soundEnabled)

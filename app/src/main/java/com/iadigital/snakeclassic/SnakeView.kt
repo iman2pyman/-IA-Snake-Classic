@@ -57,7 +57,7 @@ class SnakeView(
     private var originY = 0f
     private var lastTouchX = 0f
     private var lastTouchY = 0f
-    private val swipeThreshold = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private val swipeThreshold = maxOf(4f * resources.displayMetrics.density, ViewConfiguration.get(context).scaledTouchSlop * 0.60f)
     private val handler = Handler(Looper.getMainLooper())
     private var soundEnabled = true
     private var soundEngine: NokiaSoundEngine? = NokiaSoundEngine()

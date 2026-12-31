@@ -33,9 +33,12 @@ internal object SnakeBoard {
                 (cell.y == 14 && cell.x in 18..26) ||
                 (cell.x == 14 && cell.y in 2..8) ||
                 (cell.x == 15 && cell.y in 12..17)
+            // Maze 5: central rectangular chamber with a one-cell doorway
+            // in its left wall, opening into the outer lane.
             5 -> border || (cell.x in 5..24 && cell.y == 5) ||
                 (cell.x in 5..24 && cell.y == 14) ||
-                (cell.x == 6 && cell.y in 6..13) ||
+                (cell.x == 6 && cell.y in 6..8) ||
+                (cell.x == 6 && cell.y in 10..13) ||
                 (cell.x == 23 && cell.y in 6..13)
             // Maze 6: four clear exits and a connected, symmetric cross-corridor layout.
             6 -> border ||

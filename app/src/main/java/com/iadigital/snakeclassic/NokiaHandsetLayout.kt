@@ -76,6 +76,11 @@ class NokiaHandsetLayout(context: Context) : FrameLayout(context) {
             isFocusable = true
             setOnClickListener { action() }
         }
-        addOverlay(target, x, y, w, h)
+        // Expand invisible touch zones around the printed key without
+        // changing the visible handset artwork or key positions.
+        val touchScale = 1.18f
+        val touchW = w * touchScale
+        val touchH = h * touchScale
+        addOverlay(target, x - (touchW - w) / 2f, y - (touchH - h) / 2f, touchW, touchH)
     }
 }

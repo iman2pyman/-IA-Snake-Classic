@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     private var inGame = false
     private var lastBackPressedAt = 0L
     private var menuSoundEngine: NokiaSoundEngine? = NokiaSoundEngine()
+    private var lifeWallet = SnakeLifeWallet()
 
     private val lcdText = 0xFFE6EBDD.toInt()
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -43,6 +44,7 @@ class MainActivity : Activity() {
             .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.sortedDescending().take(5))
         soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
         selectedTheme = getPreferences(MODE_PRIVATE).getInt("appearance_theme", 0).coerceIn(0, SnakeAppearance.THEMES.lastIndex)
+        loadLifeWallet()
         largeHandset = true
         // Android 13+ routes system Back through OnBackInvokedDispatcher.
         // Register explicitly so the same two-stage behavior works with
@@ -103,6 +105,7 @@ class MainActivity : Activity() {
         add(if (largeHandset) "PHONE SIZE  LARGE" else "PHONE SIZE  NORMAL")
         add("START GAME")
         add("CHALLENGE MODE")
+        add("LIVES  %d".format(lifeWallet.usableLives(System.currentTimeMillis())))
         if (savedGame != null) add("CONTINUE")
         add(if (soundEnabled) "SOUND       ON" else "SOUND      OFF")
         add("HIGH SCORES")
@@ -167,6 +170,7 @@ class MainActivity : Activity() {
             "SPEED" -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
             "START" -> startGame()
             "CHALLENGE" -> startGame(challengeMode = true)
+            "LIVES" -> showTestLifePacks()
             "CONTINUE" -> continueGame()
             "SOUND" -> {
                 soundEnabled = !soundEnabled
@@ -244,7 +248,6 @@ class MainActivity : Activity() {
     }
 
     private fun recordHighScore(value: Int) {
-        savedGame = null
         if (value <= 0) return
         val top = SnakeRules.topScores(highScores, value)
         highScores.clear()
@@ -253,6 +256,76 @@ class MainActivity : Activity() {
             .putString("high_scores", highScores.joinToString(","))
             .putInt("best_score", highScores.firstOrNull() ?: bestScore).apply()
         bestScore = maxOf(bestScore, value)
+    }
+
+
+    private fun loadLifeWallet() {
+        val p = getPreferences(MODE_PRIVATE)
+        lifeWallet = SnakeLifeWallet(
+            p.getInt("test_lives", 0),
+            p.getLong("test_subscription_expiry", 0L),
+            (p.getString("test_unlocked_themes", "0") ?: "0").split(',')
+                .mapNotNull { it.toIntOrNull() }.toSet() + 0
+        )
+    }
+
+    private fun saveLifeWallet() {
+        getPreferences(MODE_PRIVATE).edit()
+            .putInt("test_lives", lifeWallet.lives)
+            .putLong("test_subscription_expiry", lifeWallet.subscriptionExpiresAt)
+            .putString("test_unlocked_themes", lifeWallet.unlockedThemes.sorted().joinToString(","))
+            .apply()
+    }
+
+    private fun showTestLifePacks() {
+        val now = System.currentTimeMillis()
+        val expiry = if (lifeWallet.active(now))
+            java.text.DateFormat.getDateInstance().format(java.util.Date(lifeWallet.subscriptionExpiresAt))
+            else "INACTIVE"
+        val choices = arrayOf(
+            "10 LIVES — OCEAN BLUE SKIN",
+            "50 LIVES — OCEAN BLUE + AMBER GOLD",
+            "100 LIVES — ALL FOUR PREMIUM SKINS",
+            "CANCEL"
+        )
+        AlertDialog.Builder(this).setTitle("TEST PACKS — NO PAYMENT")
+            .setMessage("Usable lives: ${lifeWallet.usableLives(now)}\nSubscription: $expiry\n\nTest purchase only. Each pack activates or extends access for one year.")
+            .setItems(choices) { dialog, which ->
+                if (which in 0..2) {
+                    val size = listOf(10, 50, 100)[which]
+                    lifeWallet = lifeWallet.buy(size, System.currentTimeMillis())
+                    saveLifeWallet()
+                    selectedTheme = lifeWallet.unlockedThemes.maxOrNull() ?: 0
+                    getPreferences(MODE_PRIVATE).edit().putInt("appearance_theme", selectedTheme).apply()
+                    dialog.dismiss()
+                    showMenu()
+                }
+            }.show()
+    }
+
+    private fun showGameOverDialog() {
+        if (isFinishing || isDestroyed) return
+        val now = System.currentTimeMillis()
+        val remaining = lifeWallet.usableLives(now)
+        val expiry = if (lifeWallet.active(now))
+            java.text.DateFormat.getDateInstance().format(java.util.Date(lifeWallet.subscriptionExpiresAt))
+            else "INACTIVE"
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("GAME OVER")
+            .setMessage("SCORE: ${game.currentScore()}\nLIVES: $remaining\nSUBSCRIPTION: $expiry")
+            .setNeutralButton("BUY TEST LIVES") { _, _ -> showTestLifePacks() }
+            .setNegativeButton("MAIN MENU") { _, _ -> returnToMenu() }
+        if (remaining > 0) {
+            dialog.setPositiveButton("CONTINUE — 1 LIFE") { _, _ ->
+                lifeWallet = lifeWallet.consume(System.currentTimeMillis())
+                saveLifeWallet()
+                game.reviveAfterLife()
+                showGameScreen()
+            }
+        } else {
+            dialog.setPositiveButton("OK") { _, _ -> returnToMenu() }
+        }
+        dialog.show()
     }
 
     private fun showInstructions() {
@@ -280,6 +353,7 @@ class MainActivity : Activity() {
             }
         }, onGameOver = { value ->
             if (challengeMode) recordChallengeScore(value) else recordHighScore(value)
+            showGameOverDialog()
         })
         game.setOptions(selectedLevel, if (challengeMode) 0 else selectedMaze)
         game.setAppearanceTheme(selectedTheme)

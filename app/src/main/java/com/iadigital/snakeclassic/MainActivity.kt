@@ -41,7 +41,7 @@ class MainActivity : Activity() {
         highScores.addAll(getPreferences(MODE_PRIVATE).getString("high_scores", "")
             .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.sortedDescending().take(5))
         soundEnabled = getPreferences(MODE_PRIVATE).getBoolean("sound_enabled", true)
-        largeHandset = getPreferences(MODE_PRIVATE).getBoolean("large_handset", false)
+        largeHandset = true
         // Android 13+ routes system Back through OnBackInvokedDispatcher.
         // Register explicitly so the same two-stage behavior works with
         // gesture navigation as well as the legacy three-button navigation.
@@ -137,7 +137,7 @@ class MainActivity : Activity() {
         // Use the portrait-side display dimension even if Android has not yet
         // completed rotation back from full-screen landscape.
         val portraitWidth = minOf(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels)
-        val handsetWidth = (portraitWidth * if (largeHandset) 1.20f else 1f).toInt()
+        val handsetWidth = (portraitWidth * 1.26f).toInt()
         val handsetHeight = (handsetWidth * 1.5f).toInt()
         val centeredStage = FrameLayout(this).apply {
             setBackgroundColor(0xFF080B0E.toInt())
@@ -158,7 +158,6 @@ class MainActivity : Activity() {
         when (menuRows()[selectedMenuIndex].substringBefore(' ')) {
             "MAZE" -> selectedMaze = (selectedMaze + 1) % (SnakeRules.MAZE_COUNT + 1)
             "SPEED" -> selectedLevel = if (selectedLevel >= 9) 1 else selectedLevel + 1
-            "PHONE" -> changePhoneSize(1)
             "START" -> startGame()
             "CHALLENGE" -> startGame(challengeMode = true)
             "CONTINUE" -> continueGame()
@@ -178,17 +177,10 @@ class MainActivity : Activity() {
         showMenu()
     }
 
-    private fun changePhoneSize(delta: Int) {
-        largeHandset = if (delta == 0) largeHandset else !largeHandset
-        getPreferences(MODE_PRIVATE).edit()
-            .putBoolean("large_handset", largeHandset).apply()
-    }
-
     private fun changeMenuValue(delta: Int) {
         when (selectedMenuIndex) {
             0 -> selectedMaze = (selectedMaze + delta).coerceIn(0, SnakeRules.MAZE_COUNT)
             1 -> selectedLevel = (selectedLevel + delta).coerceIn(1, 9)
-            2 -> changePhoneSize(delta)
         }
         playKeyClick()
         showMenu()
@@ -203,12 +195,10 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_4 -> when (selectedMenuIndex) {
                 0 -> selectedMaze = (selectedMaze - 1).coerceAtLeast(0)
                 1 -> selectedLevel = (selectedLevel - 1).coerceAtLeast(1)
-                2 -> changePhoneSize(-1)
             }
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_6 -> when (selectedMenuIndex) {
                 0 -> selectedMaze = (selectedMaze + 1).coerceAtMost(SnakeRules.MAZE_COUNT)
                 1 -> selectedLevel = (selectedLevel + 1).coerceAtMost(9)
-                2 -> changePhoneSize(1)
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_5,
             KeyEvent.KEYCODE_SPACE -> {
@@ -262,7 +252,7 @@ class MainActivity : Activity() {
         game = SnakeView(this, onScore = { value ->
             if (::scoreView.isInitialized) {
                 scoreView.text = if (challengeMode) {
-                    "STAGE %d/8  SCORE %04d".format(game.challengeStage(), value)
+                    "STAGE %d/8  SCORE %04d".format((value / 100).coerceIn(0, 8), value)
                 } else "SCORE %04d".format(value)
             }
             if (challengeMode) {
@@ -323,7 +313,7 @@ class MainActivity : Activity() {
         // The live game is drawn only inside the empty green LCD glass.
         handset.addOverlay(game, 0.242f, 0.232f, 0.516f, 0.196f)
         // Keep the score strip above the game canvas.
-        handset.addOverlay(scoreView, 0.37f, 0.207f, 0.26f, 0.022f)
+        handset.addOverlay(scoreView, 0.33f, 0.202f, 0.34f, 0.032f)
 
         // Transparent touch targets are registered against the artwork itself,
         // so their positions remain aligned when the handset scales.

@@ -46,6 +46,9 @@ class SnakeView(
     private var running = false
     private var startedOnce = false
     private var gameOver = false
+    private var challengeMode = false
+    private var challengeStage = 0
+    private var challengeWon = false
     private var cellSize = 1f
     private var entityScale = 1f
     private var cellWidth = 1f
@@ -99,6 +102,43 @@ class SnakeView(
     fun currentMaze(): Int = maze
     fun currentScore(): Int = score
     fun isGameOver(): Boolean = gameOver
+    fun isChallengeMode(): Boolean = challengeMode
+    fun challengeStage(): Int = challengeStage
+
+    /** Start the independent nine-stage challenge without changing classic-mode rules. */
+    fun startChallenge() {
+        challengeMode = true
+        challengeStage = 0
+        maze = 0
+        reset()
+    }
+
+    private fun updateChallengeProgress() {
+        if (!challengeMode || challengeWon) return
+        if (score < SnakeRules.challengeTargetScore(challengeStage)) return
+        if (challengeStage >= SnakeRules.CHALLENGE_LAST_STAGE) {
+            challengeWon = true
+            gameOver = true
+            running = false
+            handler.removeCallbacks(tick)
+            playSound(NokiaSoundEngine.Cue.VICTORY)
+            invalidate()
+            onGameOver(score)
+            return
+        }
+        challengeStage++
+        maze = challengeStage
+        snake.clear()
+        snake.addAll(SnakeBoard.initialSnake())
+        direction = RIGHT
+        queuedDirection = RIGHT
+        bonusFood = null
+        bonusExpiresAt = 0L
+        pausedAtMs = 0L
+        placeFood()
+        playSound(NokiaSoundEngine.Cue.BONUS)
+        invalidate()
+    }
 
     fun turn(newDirection: Int) {
         if (newDirection !in UP..LEFT) return
@@ -178,6 +218,7 @@ class SnakeView(
         score = 0; foodsEaten = 0; missedBonuses = 0
         bonusFood = null; bonusExpiresAt = 0L; pausedAtMs = 0L
         gameOver = false; running = false; startedOnce = false
+        if (challengeMode) { challengeStage = 0; challengeWon = false; maze = 0 }
         placeFood()
         onScore(score)
         invalidate()
@@ -235,6 +276,7 @@ class SnakeView(
                 playSound(NokiaSoundEngine.Cue.FOOD)
                 onScore(score)
                 placeFood()
+                updateChallengeProgress()
                 if (SnakeRules.shouldCreateBonus(foodsEaten, bonusFood != null)) placeBonus()
             }
             eatsBonus -> {
@@ -244,6 +286,7 @@ class SnakeView(
                 bonusFood = null
                 bonusExpiresAt = 0L
                 snake.removeLast()
+                updateChallengeProgress()
             }
             else -> snake.removeLast()
         }
@@ -285,10 +328,12 @@ class SnakeView(
             pixel.textSize = cellSize * 1.0f
             val centerY = originY + ROWS * cellSize / 2f
             val message = when {
+                challengeWon -> listOf("YOU WIN!", "CHALLENGE CLEAR")
                 gameOver -> listOf("GAME OVER")
                 !startedOnce -> listOf("PRESS DIRECTION")
                 else -> listOf("PAUSED", "PRESS DIRECTION")
             }
+            if (challengeWon) drawVictoryPixels(canvas, w, h)
             message.forEachIndexed { index, line ->
                 canvas.drawText(line, w / 2f,
                     centerY + (index - (message.size - 1) / 2f) * cellSize * 1.4f, pixel)
@@ -304,6 +349,33 @@ class SnakeView(
         }
     }
 
+
+
+    /** Monochrome pixel confetti and trophy marks, kept inside the LCD. */
+    private fun drawVictoryPixels(canvas: Canvas, w: Float, h: Float) {
+        pixel.style = Paint.Style.FILL
+        val unit = maxOf(2f, minOf(cellWidth, cellHeight) * .55f)
+        val dots = listOf(
+            2 to 2, 5 to 4, 9 to 1, 14 to 3, 20 to 1, 25 to 4, 28 to 2,
+            3 to 15, 7 to 17, 12 to 16, 18 to 17, 23 to 15, 27 to 17,
+            5 to 8, 24 to 8, 8 to 12, 21 to 12
+        )
+        dots.forEachIndexed { index, (x, y) ->
+            pixel.color = if (index % 3 == 0) shade else ink
+            val left = x * cellWidth + cellWidth * .2f
+            val top = y * cellHeight + cellHeight * .2f
+            canvas.drawRect(left, top, left + unit, top + unit, pixel)
+        }
+        pixel.color = ink
+        val cx = w / 2f
+        val top = h * .22f
+        canvas.drawRect(cx - unit * 2, top, cx + unit * 2, top + unit, pixel)
+        canvas.drawRect(cx - unit * 1.4f, top + unit, cx + unit * 1.4f, top + unit * 2.2f, pixel)
+        canvas.drawRect(cx - unit * 2.5f, top + unit * .3f, cx - unit * 1.7f, top + unit * 1.5f, pixel)
+        canvas.drawRect(cx + unit * 1.7f, top + unit * .3f, cx + unit * 2.5f, top + unit * 1.5f, pixel)
+        canvas.drawRect(cx - unit * .5f, top + unit * 2.2f, cx + unit * .5f, top + unit * 3f, pixel)
+        canvas.drawRect(cx - unit * 1.7f, top + unit * 3f, cx + unit * 1.7f, top + unit * 3.6f, pixel)
+    }
 
     /** Draw one connected ribbon instead of separated square body segments. */
     private fun drawSnake(canvas: Canvas) {

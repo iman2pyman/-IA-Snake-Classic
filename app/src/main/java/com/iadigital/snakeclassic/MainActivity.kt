@@ -28,6 +28,7 @@ class MainActivity : Activity() {
     private var lastBackPressedAt = 0L
     private var menuSoundEngine: NokiaSoundEngine? = NokiaSoundEngine()
     private var lifeWallet = SnakeLifeWallet()
+    private var currentGameLives = 0
 
     private val lcdText = 0xFFE6EBDD.toInt()
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -111,7 +112,7 @@ class MainActivity : Activity() {
         add(if (largeHandset) "PHONE SIZE  LARGE" else "PHONE SIZE  NORMAL")
         add("START GAME")
         add("CHALLENGE MODE")
-        add("LIVES  %d".format(lifeWallet.usableLives(System.currentTimeMillis())))
+        add("LIVES  %d".format(lifeWallet.livesPerGame(System.currentTimeMillis())))
         if (savedGame != null) add("CONTINUE")
         add(if (soundEnabled) "SOUND       ON" else "SOUND      OFF")
         add("HIGH SCORES")
@@ -268,7 +269,7 @@ class MainActivity : Activity() {
     private fun loadLifeWallet() {
         val p = getPreferences(MODE_PRIVATE)
         lifeWallet = SnakeLifeWallet(
-            p.getInt("test_lives", 0),
+            p.getInt("test_pack_size", 0),
             p.getLong("test_subscription_expiry", 0L),
             (p.getString("test_unlocked_themes", "0") ?: "0").split(',')
                 .mapNotNull { it.toIntOrNull() }.toSet() + 0
@@ -277,7 +278,7 @@ class MainActivity : Activity() {
 
     private fun saveLifeWallet() {
         getPreferences(MODE_PRIVATE).edit()
-            .putInt("test_lives", lifeWallet.lives)
+             .putInt("test_pack_size", lifeWallet.packSize)
             .putLong("test_subscription_expiry", lifeWallet.subscriptionExpiresAt)
             .putString("test_unlocked_themes", lifeWallet.unlockedThemes.sorted().joinToString(","))
             .apply()
@@ -295,11 +296,12 @@ class MainActivity : Activity() {
             "CANCEL"
         )
         AlertDialog.Builder(this).setTitle("TEST PACKS — NO PAYMENT")
-            .setMessage("Usable lives: ${lifeWallet.usableLives(now)}\nSubscription: $expiry\n\nTest purchase only. Each pack activates or extends access for one year.")
+            .setMessage("Usable lives: ${lifeWallet.livesPerGame(now)}\nSubscription: $expiry\n\nTest purchase only. Each pack activates or extends access for one year.")
             .setItems(choices) { dialog, which ->
                 if (which in 0..2) {
                     val size = listOf(10, 50, 100)[which]
                     lifeWallet = lifeWallet.buy(size, System.currentTimeMillis())
+                    if (inGame && ::game.isInitialized && game.isGameOver()) currentGameLives = size
                     saveLifeWallet()
                     selectedTheme = lifeWallet.unlockedThemes.maxOrNull() ?: 0
                     getPreferences(MODE_PRIVATE).edit().putInt("appearance_theme", selectedTheme).apply()
@@ -318,13 +320,12 @@ class MainActivity : Activity() {
             else "INACTIVE"
         val dialog = AlertDialog.Builder(this)
             .setTitle("GAME OVER")
-            .setMessage("SCORE: ${game.currentScore()}\nLIVES: $remaining\nSUBSCRIPTION: $expiry")
+            .setMessage("SCORE: ${game.currentScore()}\nLIVES THIS GAME: $remaining\nSUBSCRIPTION: $expiry")
             .setNeutralButton("BUY TEST LIVES") { _, _ -> showTestLifePacks() }
             .setNegativeButton("MAIN MENU") { _, _ -> returnToMenu() }
         if (remaining > 0) {
             dialog.setPositiveButton("CONTINUE — 1 LIFE") { _, _ ->
-                lifeWallet = lifeWallet.consume(System.currentTimeMillis())
-                saveLifeWallet()
+                currentGameLives = (currentGameLives - 1).coerceAtLeast(0)
                 game.reviveAfterLife()
                 showGameScreen()
             }
@@ -341,6 +342,7 @@ class MainActivity : Activity() {
     }
 
     private fun startGame(challengeMode: Boolean = false) {
+        currentGameLives = lifeWallet.livesPerGame(System.currentTimeMillis())
         game = SnakeView(this, onScore = { value ->
             if (::scoreView.isInitialized) {
                 scoreView.text = if (challengeMode) {

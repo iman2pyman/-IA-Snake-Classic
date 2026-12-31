@@ -278,7 +278,7 @@ class MainActivity : Activity() {
 
     private fun saveLifeWallet() {
         getPreferences(MODE_PRIVATE).edit()
-             .putInt("test_pack_size", lifeWallet.packSize)
+            .putInt("test_pack_size", lifeWallet.packSize)
             .putLong("test_subscription_expiry", lifeWallet.subscriptionExpiresAt)
             .putString("test_unlocked_themes", lifeWallet.unlockedThemes.sorted().joinToString(","))
             .apply()
@@ -314,7 +314,7 @@ class MainActivity : Activity() {
     private fun showGameOverDialog() {
         if (isFinishing || isDestroyed) return
         val now = System.currentTimeMillis()
-        val remaining = lifeWallet.usableLives(now)
+        val remaining = currentGameLives
         val expiry = if (lifeWallet.active(now))
             java.text.DateFormat.getDateInstance().format(java.util.Date(lifeWallet.subscriptionExpiresAt))
             else "INACTIVE"

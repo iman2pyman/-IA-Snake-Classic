@@ -69,10 +69,19 @@ class SnakeView(
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
-    private val ink = 0xFF263B2A.toInt()
-    // Richer Nokia-style green LCD tone.
-    private val paper = LCD_PAPER
-    private val shade = 0xFFA0B97B.toInt()
+    private var ink = SnakeAppearance.THEMES[0].snake
+    private var wallInk = SnakeAppearance.THEMES[0].wall
+    private var paper = SnakeAppearance.THEMES[0].background
+    private var shade = SnakeAppearance.THEMES[0].pixels
+
+    fun setAppearanceTheme(index: Int) {
+        val theme = SnakeAppearance.THEMES[index.coerceIn(0, SnakeAppearance.THEMES.lastIndex)]
+        ink = theme.snake
+        wallInk = theme.wall
+        paper = theme.background
+        shade = theme.pixels
+        invalidate()
+    }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -316,7 +325,7 @@ class SnakeView(
         }
         for (y in 0 until ROWS) for (x in 0 until COLS) {
             val c = Cell(x, y)
-            if (isWall(c)) drawCell(canvas, c, .02f)
+            if (isWall(c)) drawCell(canvas, c, .02f, wallInk)
         }
         drawCell(canvas, food, .12f)
         bonusFood?.let { drawBonus(canvas, it) }
@@ -405,8 +414,8 @@ class SnakeView(
         bodyPaint.style = Paint.Style.STROKE
     }
 
-    private fun drawCell(canvas: Canvas, c: Cell, inset: Float) {
-        pixel.color = ink; pixel.style = Paint.Style.FILL
+    private fun drawCell(canvas: Canvas, c: Cell, inset: Float, color: Int = ink) {
+        pixel.color = color; pixel.style = Paint.Style.FILL
         val effectiveInset = .5f - (.5f - inset) * entityScale
         val l = originX + c.x * cellWidth + cellWidth * effectiveInset
         val t = originY + c.y * cellHeight + cellHeight * effectiveInset

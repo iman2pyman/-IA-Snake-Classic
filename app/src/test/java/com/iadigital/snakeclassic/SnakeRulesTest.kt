@@ -183,4 +183,21 @@ class SnakeBoardMazeTest {
         }
         assertFalse("Maze 6 and Maze 7 must not be copies", wallsSix == wallsSeven)
     }
+
+    @Test fun challengeHasNineStagesStartingAtMazeZero() {
+        assertEquals(8, SnakeRules.CHALLENGE_LAST_STAGE)
+        assertEquals(0, SnakeRules.challengeMaze(0))
+        assertEquals(8, SnakeRules.challengeMaze(8))
+        assertEquals(0, SnakeRules.challengeMaze(-1))
+        assertEquals(8, SnakeRules.challengeMaze(99))
+    }
+
+    @Test fun challengeRequiresOneHundredCumulativePointsPerStage() {
+        for (stage in 0..8) {
+            assertEquals((stage + 1) * 100, SnakeRules.challengeTargetScore(stage))
+        }
+        assertEquals(100, SnakeRules.challengeTargetScore(-5))
+        assertEquals(900, SnakeRules.challengeTargetScore(99))
+    }
+
 }

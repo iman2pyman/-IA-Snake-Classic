@@ -342,7 +342,6 @@ class MainActivity : Activity() {
         game.pause()
         if (!game.isGameOver()) savedGame = game
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        restoreSystemBars()
         showMenu()
     }
 
